@@ -51,25 +51,25 @@ BEGIN
 
     -- Unusual diesel use (this month)
     SELECT 'UnusualDiesel',
-           f.VehicleNumber + ' - fuel average ' + CAST(CAST(f.AvgValue AS DECIMAL(10,2)) AS NVARCHAR(20)) +
-               ' against expected ' + CAST(f.ExpectedFuelAverage AS NVARCHAR(20)),
-           f.VehicleId, NULL, NULL
+           x.VehicleNumber + ' - fuel average ' + CAST(CAST(x.AvgValue AS DECIMAL(10,2)) AS NVARCHAR(20)) +
+               ' against expected ' + CAST(x.ExpectedFuelAverage AS NVARCHAR(20)),
+           x.VehicleId, NULL, NULL
     FROM (
         SELECT v.VehicleId, v.VehicleNumber, v.ExpectedFuelAverage, t.BillingUnit,
-               CASE WHEN t.BillingUnit = 'Trip' THEN u.Units / f.Litres ELSE f.Litres / u.Units END AS AvgValue
+               CASE WHEN t.BillingUnit = 'Trip' THEN u.Units / fu.Litres ELSE fu.Litres / u.Units END AS AvgValue
         FROM dbo.Vehicles v
         JOIN dbo.VehicleTypeMaster t ON t.VehicleTypeId = v.VehicleTypeId
         CROSS APPLY (SELECT SUM(e.FuelLitres) AS Litres
                      FROM dbo.Expenses e
-                     WHERE e.VehicleId = v.VehicleId AND e.FuelLitres IS NOT NULL AND e.ExpenseDate >= @MonthStart) f
+                     WHERE e.VehicleId = v.VehicleId AND e.FuelLitres IS NOT NULL AND e.ExpenseDate >= @MonthStart) fu
         CROSS APPLY (SELECT SUM(us.EndReading - us.StartReading) AS Units
                      FROM dbo.VehicleUsage us
                      WHERE us.VehicleId = v.VehicleId AND us.UsageDate >= @MonthStart
                        AND us.StartReading IS NOT NULL AND us.EndReading IS NOT NULL) u
-        WHERE v.ExpectedFuelAverage IS NOT NULL AND f.Litres > 0 AND u.Units > 0
-    ) f
-    WHERE (f.BillingUnit = 'Trip' AND f.AvgValue < f.ExpectedFuelAverage * 0.8)
-       OR (f.BillingUnit = 'Hour' AND f.AvgValue > f.ExpectedFuelAverage * 1.2)
+        WHERE v.ExpectedFuelAverage IS NOT NULL AND fu.Litres > 0 AND u.Units > 0
+    ) x
+    WHERE (x.BillingUnit = 'Trip' AND x.AvgValue < x.ExpectedFuelAverage * 0.8)
+       OR (x.BillingUnit = 'Hour' AND x.AvgValue > x.ExpectedFuelAverage * 1.2)
 
     UNION ALL
 
