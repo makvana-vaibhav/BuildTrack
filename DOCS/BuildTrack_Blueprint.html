@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuildTrack — Screen Blueprint</title>
+<style>
+  :root{
+    --ink:#1f2933; --g800:#323f4b; --g700:#3e4c59; --g600:#52606d; --g500:#7b8794; --g400:#9aa5b1;
+    --g300:#cbd2d9; --g200:#e4e7eb; --g100:#f1f3f5; --g50:#f8f9fa; --paper:#fff;
+    --nav:#1c2530; --accent:#e8890c; --accent-d:#b4690a; --accent-soft:#fff4e3;
+    --blue:#2f6fb0; --blue-soft:#e6f0fa; --green:#2f8a57; --green-soft:#e5f4eb;
+    --red:#c2412d; --red-soft:#fbe9e6; --amber:#b7791f; --amber-soft:#fdf3dc;
+    --mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased;
+    background:#eaf0f6;
+    background-image:linear-gradient(rgba(47,111,176,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(47,111,176,.07) 1px,transparent 1px);
+    background-size:24px 24px}
+
+  /* ---------- document shell ---------- */
+  .layout{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+  .toc{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--nav);color:#d9e2ec;padding:18px 12px 40px;font-size:12.5px}
+  .toc .brand{font-weight:800;font-size:16px;color:#fff;padding:0 8px;letter-spacing:.02em}
+  .toc .brand span{color:var(--accent)}
+  .toc .brand small{display:block;font-weight:500;font-size:10px;letter-spacing:.18em;color:#8b98a5;text-transform:uppercase;margin-top:3px}
+  .toc .grp{margin:16px 8px 4px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#7b8794}
+  .toc a{display:flex;gap:8px;color:#c3ccd6;text-decoration:none;padding:4px 8px;border-radius:4px}
+  .toc a:hover{background:#2a3644;color:#fff}
+  .toc a b{font-family:var(--mono);font-weight:500;font-size:10.5px;color:#8b98a5;min-width:34px}
+  .content{padding:34px 44px 140px;max-width:1260px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}.toc{position:static;height:auto}.content{padding:24px 14px 80px}}
+
+  .filter{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(234,240,246,.94);backdrop-filter:blur(4px);padding:10px 0 12px;margin-bottom:10px;border-bottom:1px solid var(--g300)}
+  .filter span{font-size:12px;color:var(--g600);margin-right:4px}
+  .filter button{font:inherit;font-size:12.5px;border:1.5px solid var(--g300);background:#fff;border-radius:99px;padding:5px 14px;cursor:pointer;color:var(--g700)}
+  .filter button.on{background:var(--nav);border-color:var(--nav);color:#fff}
+
+  .sec{margin:0 0 56px;scroll-margin-top:60px}
+  .sec-h{border-bottom:2px solid var(--accent);padding-bottom:8px;margin-bottom:6px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .sec-h .num{font-family:var(--mono);font-size:12px;color:var(--g500)}
+  .sec-h h2{margin:0;font-size:22px}
+  .sec-note{color:var(--g600);font-size:13.5px;margin:6px 0 18px;max-width:820px}
+  .hero h1{font-size:30px;margin:0 0 6px}
+  .hero h1 span{color:var(--accent)}
+  .hero p{color:var(--g600);max-width:820px;margin:0 0 8px;font-size:14px}
+
+  /* ---------- screen header + notes ---------- */
+  .screen{margin:34px 0 0;scroll-margin-top:60px}
+  .screen-h{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+  .screen-h .tag{font-family:var(--mono);font-size:11px;background:var(--nav);color:#fff;padding:2px 8px;border-radius:3px}
+  .screen-h h3{margin:0;font-size:16px}
+  .rchip{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px}
+  .rchip.owner{background:var(--accent-soft);color:var(--accent-d)}
+  .rchip.supervisor{background:var(--blue-soft);color:var(--blue)}
+  .rchip.driver{background:var(--green-soft);color:var(--green)}
+  .rchip.all{background:var(--g200);color:var(--g700)}
+  .row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+  .row.stack{flex-direction:column;align-items:stretch}
+  .notes{flex:1;min-width:260px;background:#fff;border:1px dashed var(--g400);border-radius:8px;padding:12px 16px;font-size:12.8px;color:var(--g700)}
+  .row.stack .notes{columns:3 260px;column-gap:30px}
+  .row.stack .notes h4{break-after:avoid}
+  .row.stack .notes ul{break-inside:avoid}
+  .notes h4{margin:6px 0 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--g500)}
+  .notes ul{margin:0 0 6px;padding-left:18px}
+  .notes li{margin:2px 0}
+  .notes code{font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 5px;border-radius:3px;color:var(--g800)}
+
+  /* ---------- device frames ---------- */
+  .device{background:var(--paper);border:1.5px solid var(--g400);border-radius:8px;overflow:hidden;box-shadow:0 8px 22px rgba(31,41,51,.08)}
+  .device.desktop{width:100%}
+  .device.plain{width:100%}
+  .dvc-bar{display:flex;align-items:center;gap:6px;background:var(--g100);border-bottom:1px solid var(--g300);padding:6px 12px;font-family:var(--mono);font-size:10.5px;color:var(--g500)}
+  .dvc-bar i{width:9px;height:9px;border-radius:50%;background:var(--g300)}
+  .dvc-bar .url{margin-left:12px;background:#fff;border:1px solid var(--g300);border-radius:4px;padding:1px 10px;flex:1;max-width:420px}
+  .topbar{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--g200);padding:0 16px;height:50px;background:#fff}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}
+  .logo .mk{width:26px;height:26px;border-radius:6px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px}
+  .topbar .search{margin-left:20px;flex:0 1 300px;border:1px solid var(--g300);border-radius:6px;padding:5px 10px;font-size:12px;color:var(--g400)}
+  .topbar .right{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--g600)}
+  .bell{position:relative;width:28px;height:28px;border:1px solid var(--g300);border-radius:6px;display:grid;place-items:center;font-size:13px}
+  .bell b{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:9px;border-radius:99px;padding:1px 5px}
+  .av{width:28px;height:28px;border-radius:50%;background:var(--g200);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--g600)}
+  .appbody{display:grid;grid-template-columns:196px 1fr}
+  .side{background:var(--nav);padding:12px 8px;min-height:560px}
+  .side .g{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#7b8794;margin:12px 8px 4px}
+  .side .it{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:5px;font-size:12.3px;color:#c3ccd6}
+  .side .it i{width:12px;height:12px;border:1.5px solid #52606d;border-radius:3px}
+  .side .it.on{background:var(--accent);color:#fff;font-weight:600}
+  .side .it.on i{border-color:#fff}
+  .main{padding:18px 20px 26px;background:var(--g50);position:relative;min-height:560px}
+
+  .phone{width:300px;border:10px solid #1f2933;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(31,41,51,.18);flex:none}
+  .ph-status{display:flex;justify-content:space-between;font-size:10px;font-weight:600;padding:5px 14px;background:#fff;color:var(--g700)}
+  .ph-head{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--nav);color:#fff;font-weight:700;font-size:14px}
+  .ph-head .back{font-weight:400;opacity:.8}
+  .ph-head .r{margin-left:auto;font-size:11px;font-weight:500;opacity:.85}
+  .ph-body{padding:12px;background:var(--g50);height:520px;overflow:hidden;position:relative}
+  .ph-nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--g200);background:#fff}
+  .ph-nav div{text-align:center;font-size:9.5px;color:var(--g500);padding:7px 0 9px}
+  .ph-nav div i{display:block;width:16px;height:16px;margin:0 auto 3px;border:1.6px solid var(--g400);border-radius:4px}
+  .ph-nav div.on{color:var(--accent-d);font-weight:700}
+  .ph-nav div.on i{border-color:var(--accent);background:var(--accent-soft)}
+  .ph-nav div.plus i{border-radius:50%;background:var(--accent);border-color:var(--accent)}
+
+  /* ---------- UI components ---------- */
+  .ph-title{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+  .ph-title h1{font-size:18px;margin:0}
+  .ph-title .sub{font-size:12px;color:var(--g500)}
+  .ph-title .acts{margin-left:auto;display:flex;gap:8px}
+  .btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:6px;padding:6px 12px;border:1.5px solid var(--g300);background:#fff;color:var(--g700);white-space:nowrap}
+  .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.dark{background:var(--nav);border-color:var(--nav);color:#fff}
+  .btn.sm{font-size:11px;padding:3px 8px}
+  .btn.full{width:100%;justify-content:center;padding:9px}
+  .btn.danger{color:var(--red);border-color:#efc6bf}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .kpi{background:#fff;border:1px solid var(--g200);border-radius:8px;padding:12px 14px}
+  .kpi .l{font-size:11px;color:var(--g500);text-transform:uppercase;letter-spacing:.06em}
+  .kpi .v{font-size:22px;font-weight:800;margin-top:2px}
+  .kpi .s{font-size:11px;color:var(--g500)}
+  .kpi.warn .v{color:var(--red)}
+  .card{background:#fff;border:1px solid var(--g200);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+  .card-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .card-h h4{margin:0;font-size:13px}
+  .card-h .r{margin-left:auto;font-size:11.5px;color:var(--blue)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .g21{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+  table.t{width:100%;border-collapse:collapse;font-size:12px;background:#fff}
+  table.t th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--g500);font-weight:600;padding:7px 8px;border-bottom:1.5px solid var(--g200);background:var(--g50)}
+  table.t td{padding:7px 8px;border-bottom:1px solid var(--g100);vertical-align:middle}
+  table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+  table.t tr.tot td{font-weight:700;border-top:1.5px solid var(--g300);background:var(--g50)}
+  .muted{color:var(--g500)}
+  .small{font-size:11px}
+  .pos{color:var(--green);font-weight:600}.neg{color:var(--red);font-weight:600}
+  .chip{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--g100);color:var(--g600);white-space:nowrap}
+  .chip.green{background:var(--green-soft);color:var(--green)}
+  .chip.red{background:var(--red-soft);color:var(--red)}
+  .chip.amber{background:var(--amber-soft);color:var(--amber)}
+  .chip.blue{background:var(--blue-soft);color:var(--blue)}
+  .bar{height:7px;background:var(--g200);border-radius:99px;overflow:hidden;min-width:70px}
+  .bar b{display:block;height:100%;background:var(--accent)}
+  .toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .inp{border:1.5px solid var(--g300);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--g400);background:#fff;min-width:120px}
+  .inp.sel::after{content:" ▾";float:right;color:var(--g500)}
+  .inp.val{color:var(--ink)}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .form .full{grid-column:1/-1}
+  .fld label{display:block;font-size:11px;font-weight:600;color:var(--g600);margin-bottom:3px}
+  .fld label em{color:var(--red);font-style:normal}
+  .fld .inp{display:block;width:100%}
+  .fld .hint{font-size:10.5px;color:var(--g500);margin-top:2px}
+  .upload{border:1.5px dashed var(--g400);border-radius:8px;padding:14px;text-align:center;font-size:11.5px;color:var(--g500);background:var(--g50)}
+  .tabs{display:flex;gap:2px;border-bottom:1.5px solid var(--g200);margin-bottom:12px;flex-wrap:wrap}
+  .tabs span{font-size:12px;padding:7px 12px;color:var(--g600);border-bottom:2px solid transparent;margin-bottom:-1.5px}
+  .tabs span.on{color:var(--accent-d);border-color:var(--accent);font-weight:700}
+  .seg{display:inline-flex;border:1.5px solid var(--g300);border-radius:6px;overflow:hidden}
+  .seg span{font-size:10.5px;font-weight:700;padding:4px 7px;color:var(--g500);border-right:1px solid var(--g200)}
+  .seg span:last-child{border-right:0}
+  .seg span.p{background:var(--green);color:#fff}
+  .seg span.a{background:var(--red);color:#fff}
+  .seg span.h{background:var(--amber);color:#fff}
+  .seg span.o{background:var(--blue);color:#fff}
+  .alert{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--g100);font-size:12px}
+  .alert:last-child{border-bottom:0}
+  .alert .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none}
+  .alert .dot.red{background:var(--red)}.alert .dot.amber{background:var(--amber)}.alert .dot.blue{background:var(--blue)}
+  .alert .w{margin-left:auto;font-size:11px;color:var(--blue);white-space:nowrap}
+  .tl{border-left:2px solid var(--g200);margin-left:6px;padding-left:14px}
+  .tl .e{position:relative;margin-bottom:12px;font-size:12px}
+  .tl .e::before{content:"";position:absolute;left:-20px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--accent)}
+  .ph{background:var(--g200);border-radius:6px;display:grid;place-items:center;color:var(--g500);font-size:10.5px}
+  .overlay{position:absolute;inset:0;background:rgba(28,37,48,.45);display:grid;place-items:center;padding:20px}
+  .modal{background:#fff;border-radius:10px;width:480px;max-width:100%;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+  .modal-h{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--g200);font-weight:700;font-size:14px}
+  .modal-h span{margin-left:auto;color:var(--g400);font-weight:400}
+  .modal-b{padding:14px 16px}
+  .modal-f{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--g200);background:var(--g50);border-radius:0 0 10px 10px}
+  .dim{opacity:.35;pointer-events:none}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:12px}
+  .kv dt{color:var(--g500)} .kv dd{margin:0;font-weight:600}
+  .mcard{background:#fff;border:1px solid var(--g200);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12px}
+  .mcard .t{font-weight:700;font-size:13px}
+  .mrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--g100);font-size:12px}
+  .mrow:last-child{border-bottom:0}
+  .mrow .r{margin-left:auto}
+  .qa{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .qa div{background:#fff;border:1px solid var(--g200);border-radius:10px;padding:12px 8px;text-align:center;font-size:11.5px;font-weight:600;color:var(--g700)}
+  .qa div i{display:block;width:26px;height:26px;margin:0 auto 6px;border-radius:8px;background:var(--accent-soft);border:1.5px solid var(--accent)}
+  .stat2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .stat2 div{background:#fff;border:1px solid var(--g200);border-radius:10px;padding:8px 10px;font-size:10.5px;color:var(--g500)}
+  .stat2 b{display:block;font-size:17px;color:var(--ink)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:12px 14px 16px;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+  .sheet .grab{width:40px;height:4px;border-radius:9px;background:var(--g300);margin:0 auto 10px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:10px;text-align:center}
+  .cal div{padding:5px 0;border-radius:4px;background:var(--g100)}
+  .cal .hd{background:none;color:var(--g500);font-weight:700}
+  .cal .P{background:var(--green-soft);color:var(--green);font-weight:700}
+  .cal .A{background:var(--red-soft);color:var(--red);font-weight:700}
+  .cal .H{background:var(--amber-soft);color:var(--amber);font-weight:700}
+  .cal .O{background:var(--blue-soft);color:var(--blue);font-weight:700}
+  .reg td.c{text-align:center;font-weight:700;font-size:10.5px;padding:5px 2px}
+  .reg td.P{color:var(--green)}.reg td.A{color:var(--red)}.reg td.H{color:var(--amber)}.reg td.O{color:var(--blue)}
+  .doc{background:#fff;max-width:720px;margin:18px auto;border:1px solid var(--g300);padding:30px 36px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .doc .dh{display:flex;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:14px}
+  .doc h2{margin:0;font-size:18px}
+  .authwrap{background:var(--nav);padding:40px;display:grid;place-items:center;min-height:460px;
+    background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px}
+  .authcard{background:#fff;border-radius:12px;width:360px;padding:26px 26px 22px;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+
+  /* ---------- diagrams ---------- */
+  .matrix td.y{color:var(--green);font-weight:800;text-align:center}
+  .matrix td.x{color:var(--g400);text-align:center}
+  .matrix td.p{color:var(--amber);text-align:center;font-size:11px;font-weight:600}
+  .flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0 18px}
+  .flow .b{background:#fff;border:1.5px solid var(--blue);border-radius:8px;padding:7px 11px;font-size:12px;max-width:190px}
+  .flow .b small{display:block;color:var(--g500);font-size:10.5px}
+  .flow .b.who-o{border-color:var(--accent)} .flow .b.who-s{border-color:var(--blue)} .flow .b.who-d{border-color:var(--green)} .flow .b.sys{border-style:dashed;border-color:var(--g500);background:var(--g50)}
+  .flow .ar{color:var(--g500);font-weight:700}
+  .smap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .smap .col{background:#fff;border:1px solid var(--g300);border-radius:10px;padding:12px 14px;font-size:12.5px}
+  .smap .col h4{margin:0 0 8px;display:flex;align-items:center;gap:8px}
+  .smap .col ul{margin:0;padding-left:16px}
+  .smap .col li{margin:2px 0}
+  .smap .col li code{font-family:var(--mono);font-size:10.5px;color:var(--g500)}
+  @media(max-width:1000px){.smap{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ================= TABLE OF CONTENTS ================= -->
+<nav class="toc">
+  <div class="brand">Build<span>Track</span><small>Screen Blueprint</small></div>
+  <div class="grp">Overview</div>
+  <a href="#intro"><b>00</b>How to read this</a>
+  <a href="#roles"><b>01</b>Who uses what</a>
+  <a href="#sitemap"><b>02</b>Site map</a>
+  <a href="#flows"><b>03</b>Main flows</a>
+  <div class="grp">Common</div>
+  <a href="#A-01"><b>A-01</b>Login</a>
+  <a href="#A-02"><b>A-02</b>My Profile</a>
+  <div class="grp">Owner</div>
+  <a href="#O-01"><b>O-01</b>Dashboard</a>
+  <a href="#O-02"><b>O-02</b>Alerts</a>
+  <a href="#O-03"><b>O-03</b>Sites</a>
+  <a href="#O-04"><b>O-04</b>Add / Edit Site</a>
+  <a href="#O-05"><b>O-05</b>Site Details</a>
+  <a href="#O-06"><b>O-06</b>Clients</a>
+  <a href="#O-07"><b>O-07</b>Client Ledger</a>
+  <a href="#O-08"><b>O-08</b>Workers</a>
+  <a href="#O-09"><b>O-09</b>Add / Edit Worker</a>
+  <a href="#O-10"><b>O-10</b>Worker Details</a>
+  <a href="#O-11"><b>O-11</b>Attendance Register</a>
+  <a href="#O-12"><b>O-12</b>Wages</a>
+  <a href="#O-13"><b>O-13</b>Pay Salary / Advance</a>
+  <a href="#O-14"><b>O-14</b>Wage Slip (PDF)</a>
+  <a href="#O-15"><b>O-15</b>Vehicles</a>
+  <a href="#O-16"><b>O-16</b>Add / Edit Vehicle</a>
+  <a href="#O-17"><b>O-17</b>Vehicle Details</a>
+  <a href="#O-18"><b>O-18</b>Vehicle Usage</a>
+  <a href="#O-19"><b>O-19</b>Maintenance</a>
+  <a href="#O-20"><b>O-20</b>Expenses</a>
+  <a href="#O-21"><b>O-21</b>Invoices</a>
+  <a href="#O-22"><b>O-22</b>Create Invoice</a>
+  <a href="#O-23"><b>O-23</b>Invoice + Payment</a>
+  <a href="#O-24"><b>O-24</b>Invoice (PDF)</a>
+  <a href="#O-25"><b>O-25</b>Reports</a>
+  <a href="#O-26"><b>O-26</b>Users</a>
+  <a href="#O-27"><b>O-27</b>Masters</a>
+  <div class="grp">Site Supervisor</div>
+  <a href="#S-01"><b>S-01</b>Home</a>
+  <a href="#S-02"><b>S-02</b>Mark Attendance</a>
+  <a href="#S-03"><b>S-03</b>Quick Add</a>
+  <a href="#S-04"><b>S-04</b>Give Advance</a>
+  <a href="#S-05"><b>S-05</b>Site Expense</a>
+  <a href="#S-06"><b>S-06</b>Progress Update</a>
+  <a href="#S-07"><b>S-07</b>Machine Usage</a>
+  <a href="#S-08"><b>S-08</b>My Site</a>
+  <div class="grp">Driver / Operator</div>
+  <a href="#D-01"><b>D-01</b>Home</a>
+  <a href="#D-02"><b>D-02</b>Log Trips / Hours</a>
+  <a href="#D-03"><b>D-03</b>Fuel / Repair Bill</a>
+  <a href="#D-04"><b>D-04</b>My History</a>
+  <a href="#D-05"><b>D-05</b>My Vehicle</a>
+  <div class="grp">Others</div>
+  <a href="#nologin"><b>05</b>Workers &amp; clients</a>
+</nav>
+
+<main class="content">
+
+<div class="filter">
+  <span>Show screens for:</span>
+  <button class="on" data-f="all">Everyone</button>
+  <button data-f="owner">Owner</button>
+  <button data-f="supervisor">Supervisor</button>
+  <button data-f="driver">Driver</button>
+</div>
+
+<!-- ================= 00 INTRO ================= -->
+<section class="sec hero" id="intro">
+  <h1>Build<span>Track</span> — Screen Blueprint</h1>
+  <p>Every screen of the BuildTrack portal, for every user. This is a blueprint, not the real app: it shows what each page contains and what each user can do, using sample data, so the team can agree on changes before building.</p>
+  <p>Each screen has an <b>ID</b> (for example <code>O-05</code>). To request a change, write the ID and the change, e.g. <i>"O-05: add a Documents tab"</i>. Next to every screen, the notes list what is on the page, the actions, and the stored procedure that supplies the data.</p>
+  <p><span class="rchip owner">Owner</span> uses a laptop/desktop. &nbsp; <span class="rchip supervisor">Supervisor</span> and <span class="rchip driver">Driver</span> use their mobile phone at the site. The same web app adapts to both screen sizes.</p>
+</section>
+
+<!-- ================= 01 ROLES ================= -->
+<section class="sec" id="roles">
+  <div class="sec-h"><span class="num">01</span><h2>Who uses what</h2></div>
+  <p class="sec-note">Three roles log in. Workers and clients do not log in. They are records kept by the owner. "Own" means only the sites or vehicle assigned to that user.</p>
+  <table class="t matrix" style="max-width:880px">
+    <tr><th>Feature</th><th style="text-align:center">Owner</th><th style="text-align:center">Supervisor</th><th style="text-align:center">Driver</th></tr>
+    <tr><td>Dashboard &amp; alerts</td><td class="y">✓</td><td class="p">own sites</td><td class="p">own vehicle</td></tr>
+    <tr><td>Clients, sites (add / edit)</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td></tr>
+    <tr><td>View site, its workers &amp; vehicles</td><td class="y">✓</td><td class="p">own sites</td><td class="x">—</td></tr>
+    <tr><td>Site progress updates</td><td class="y">✓</td><td class="p">own sites</td><td class="x">—</td></tr>
+    <tr><td>Workers (add / edit, daily wage)</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td></tr>
+    <tr><td>Mark attendance</td><td class="y">✓</td><td class="p">own sites</td><td class="x">—</td></tr>
+    <tr><td>Give advance to worker</td><td class="y">✓</td><td class="p">own sites</td><td class="x">—</td></tr>
+    <tr><td>Wages, pay salary, wage slip</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td></tr>
+    <tr><td>Vehicles (add / edit, documents, rate)</td><td class="y">✓</td><td class="x">—</td><td class="p">view own</td></tr>
+    <tr><td>Log trips / hours</td><td class="y">✓</td><td class="p">at own sites</td><td class="p">own vehicle</td></tr>
+    <tr><td>Expenses with bill photo</td><td class="y">✓</td><td class="p">site expenses</td><td class="p">fuel &amp; repair</td></tr>
+    <tr><td>Maintenance / service records</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td></tr>
+    <tr><td>Invoices, payments, client ledger</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td></tr>
+    <tr><td>Reports</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td></tr>
+    <tr><td>Users &amp; masters</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td></tr>
+    <tr><td>My profile, change password</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+  </table>
+</section>
+
+<!-- ================= 02 SITE MAP ================= -->
+<section class="sec" id="sitemap">
+  <div class="sec-h"><span class="num">02</span><h2>Site map</h2></div>
+  <p class="sec-note">Every page each role can reach after login. All roles start at <b>A-01 Login</b>, and the app opens the right home page for their role.</p>
+  <div class="smap">
+    <div class="col"><h4><span class="rchip owner">Owner</span> sidebar</h4>
+      <ul>
+        <li>Dashboard <code>O-01</code> · Alerts <code>O-02</code></li>
+        <li>Sites <code>O-03</code> → Add/Edit <code>O-04</code> → Details <code>O-05</code></li>
+        <li>Clients <code>O-06</code> → Ledger <code>O-07</code></li>
+        <li>Workers <code>O-08</code> → Add/Edit <code>O-09</code> → Details <code>O-10</code></li>
+        <li>Attendance register <code>O-11</code></li>
+        <li>Wages <code>O-12</code> → Pay <code>O-13</code> → Slip <code>O-14</code></li>
+        <li>Vehicles <code>O-15</code> → Add/Edit <code>O-16</code> → Details <code>O-17</code></li>
+        <li>Vehicle usage <code>O-18</code> · Maintenance <code>O-19</code></li>
+        <li>Expenses <code>O-20</code></li>
+        <li>Invoices <code>O-21</code> → Create <code>O-22</code> → Details <code>O-23</code> → PDF <code>O-24</code></li>
+        <li>Reports <code>O-25</code></li>
+        <li>Users <code>O-26</code> · Masters <code>O-27</code> · Profile <code>A-02</code></li>
+      </ul></div>
+    <div class="col"><h4><span class="rchip supervisor">Supervisor</span> bottom tabs</h4>
+      <ul>
+        <li>Home <code>S-01</code></li>
+        <li>Attendance <code>S-02</code></li>
+        <li>＋ Quick add <code>S-03</code>
+          <ul>
+            <li>Give advance <code>S-04</code></li>
+            <li>Site expense <code>S-05</code></li>
+            <li>Progress update <code>S-06</code></li>
+            <li>Machine usage <code>S-07</code></li>
+          </ul></li>
+        <li>My site <code>S-08</code></li>
+        <li>Profile <code>A-02</code></li>
+      </ul></div>
+    <div class="col"><h4><span class="rchip driver">Driver</span> bottom tabs</h4>
+      <ul>
+        <li>Home <code>D-01</code></li>
+        <li>Log trips / hours <code>D-02</code></li>
+        <li>Fuel / repair bill <code>D-03</code></li>
+        <li>My history <code>D-04</code></li>
+        <li>My vehicle <code>D-05</code></li>
+        <li>Profile <code>A-02</code> (from header)</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- ================= 03 FLOWS ================= -->
+<section class="sec" id="flows">
+  <div class="sec-h"><span class="num">03</span><h2>Main flows</h2></div>
+  <p class="sec-note">How the data moves between users. Orange = Owner, blue = Supervisor, green = Driver, dashed = calculated by the system.</p>
+
+  <h4 style="margin:12px 0 0">1. Attendance → wages → wage slip</h4>
+  <div class="flow">
+    <div class="b who-o">Owner adds worker<small>skill, daily wage, site</small></div><span class="ar">→</span>
+    <div class="b who-s">Supervisor marks attendance daily<small>P / A / Half / OT</small></div><span class="ar">→</span>
+    <div class="b who-s">Supervisor gives advance<small>if needed</small></div><span class="ar">→</span>
+    <div class="b sys">System calculates wages<small>earned − advances</small></div><span class="ar">→</span>
+    <div class="b who-o">Owner pays salary<small>prints wage slip</small></div>
+  </div>
+
+  <h4 style="margin:12px 0 0">2. Vehicle work → income → profit</h4>
+  <div class="flow">
+    <div class="b who-o">Owner adds vehicle<small>rate per trip / hour</small></div><span class="ar">→</span>
+    <div class="b who-d">Driver logs trips / hours<small>with meter reading</small></div><span class="ar">→</span>
+    <div class="b who-d">Driver adds diesel bill<small>litres + photo</small></div><span class="ar">→</span>
+    <div class="b sys">System: income, fuel average<small>trips × rate, km/l</small></div><span class="ar">→</span>
+    <div class="b who-o">Owner sees vehicle P&amp;L<small>and diesel alerts</small></div>
+  </div>
+
+  <h4 style="margin:12px 0 0">3. Billing → payment → ledger</h4>
+  <div class="flow">
+    <div class="b who-o">Owner creates invoice<small>site, amount, tax</small></div><span class="ar">→</span>
+    <div class="b who-o">Downloads / sends PDF<small>to client</small></div><span class="ar">→</span>
+    <div class="b who-o">Records payment<small>cash / UPI / bank / cheque</small></div><span class="ar">→</span>
+    <div class="b sys">System updates status<small>Unpaid → Partial → Paid</small></div><span class="ar">→</span>
+    <div class="b who-o">Client ledger &amp; overdue alert</div>
+  </div>
+
+  <h4 style="margin:12px 0 0">4. Service due</h4>
+  <div class="flow">
+    <div class="b who-d">Driver logs readings</div><span class="ar">→</span>
+    <div class="b sys">Reading near service interval<small>90% used</small></div><span class="ar">→</span>
+    <div class="b sys">"Service due" alert</div><span class="ar">→</span>
+    <div class="b who-o">Owner records service<small>count restarts</small></div>
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<!-- ================= COMMON SCREENS ====================== -->
+<!-- ======================================================= -->
+<section class="sec" data-sec="all">
+  <div class="sec-h"><span class="num">04</span><h2>Common screens</h2></div>
+  <p class="sec-note">Used by all three roles.</p>
+
+  <div class="screen" id="A-01" data-role="all" data-title="Login" data-device="plain" data-url="buildtrack.app/login">
+    <div class="ui">
+      <div class="authwrap">
+        <div class="authcard">
+          <div class="logo" style="justify-content:center;font-size:20px;margin-bottom:4px"><span class="mk" style="width:34px;height:34px;font-size:15px">B</span>BuildTrack</div>
+          <p class="muted small" style="text-align:center;margin:0 0 18px">Construction Contractor Management Portal</p>
+          <div class="fld" style="margin-bottom:10px"><label>Mobile number</label><div class="inp">+91 98765 43210</div></div>
+          <div class="fld" style="margin-bottom:6px"><label>Password</label><div class="inp">••••••••</div></div>
+          <div class="small" style="text-align:right;margin-bottom:14px;color:var(--blue)">Forgot password? Ask the owner to reset it</div>
+          <div class="btn pri full">Login</div>
+          <p class="muted small" style="text-align:center;margin:14px 0 0">No sign-up. The owner creates supervisor and driver accounts.</p>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Mobile number and password</li><li>No register or OTP. Accounts are created by the owner (O-26)</li></ul>
+      <h4>After login</h4><ul><li>Owner → Dashboard O-01</li><li>Supervisor → Home S-01</li><li>Driver → Home D-01</li><li>Wrong password or inactive account → error message</li></ul>
+      <h4>Data</h4><ul><li><code>spLogin</code></li></ul>
+    </aside>
+  </div>
+
+  <div class="screen" id="A-02" data-role="all" data-title="My Profile &amp; Change Password" data-device="phone" data-head="My Profile" data-tab="Profile" data-ptab="supervisor">
+    <div class="ui">
+      <div style="text-align:center;margin:6px 0 14px">
+        <div class="av" style="width:56px;height:56px;font-size:18px;margin:0 auto 6px">RP</div>
+        <div style="font-weight:700">Ramesh Patel</div><div class="chip blue">Supervisor</div>
+      </div>
+      <div class="mcard"><dl class="kv"><dt>Mobile</dt><dd>98250 11223</dd><dt>Email</dt><dd>ramesh@mail.com</dd><dt>Sites</dt><dd>Shivam Residency</dd></dl></div>
+      <div class="mcard"><div class="t" style="margin-bottom:8px">Change password</div>
+        <div class="fld" style="margin-bottom:8px"><label>Current password</label><div class="inp">••••••</div></div>
+        <div class="fld" style="margin-bottom:8px"><label>New password</label><div class="inp">••••••</div></div>
+        <div class="fld" style="margin-bottom:10px"><label>Confirm new password</label><div class="inp">••••••</div></div>
+        <div class="btn pri full">Update password</div></div>
+      <div class="btn full danger">Logout</div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Name, role, mobile, email (read only; the owner edits these)</li><li>Assigned sites (supervisor) or vehicle (driver)</li><li>Change password form</li><li>Logout</li></ul>
+      <h4>Same page for</h4><ul><li>Owner (desktop: from the avatar menu at top right)</li><li>Supervisor and Driver (mobile: Profile)</li></ul>
+      <h4>Data</h4><ul><li><code>spUsersGet</code>, <code>spUsersSetPassword</code></li></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<!-- ================= OWNER =============================== -->
+<!-- ======================================================= -->
+<section class="sec" data-sec="owner">
+  <div class="sec-h"><span class="num">O</span><h2>Owner (Contractor / Admin)</h2><span class="rchip owner">desktop</span></div>
+  <p class="sec-note">The owner runs the whole business from a laptop: masters, people, machines, money and reports. The sidebar groups pages by area.</p>
+
+  <!-- O-01 -->
+  <div class="screen" id="O-01" data-role="owner" data-title="Dashboard" data-device="desktop" data-nav="Dashboard">
+    <div class="ui">
+      <div class="ph-title"><h1>Good morning, Vikram</h1><span class="sub">Tuesday, 8 Dec 2026</span><div class="acts"><span class="btn">＋ Expense</span><span class="btn">＋ Usage</span><span class="btn pri">＋ Invoice</span></div></div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">Active sites</div><div class="v">3</div><div class="s">1 on hold · 1 completed</div></div>
+        <div class="kpi"><div class="l">Workers present today</div><div class="v">38 / 45</div><div class="s">3 sites marked · 1 pending</div></div>
+        <div class="kpi warn"><div class="l">Pending client payments</div><div class="v">₹ 9,85,400</div><div class="s">2 invoices overdue</div></div>
+        <div class="kpi"><div class="l">Expenses this month</div><div class="v">₹ 2,14,750</div><div class="s">Diesel ₹ 1,12,300</div></div>
+      </div>
+      <div class="g21">
+        <div>
+          <div class="card"><div class="card-h"><h4>Sites</h4><span class="r">View all →</span></div>
+            <table class="t"><tr><th>Site</th><th>Client</th><th>Progress</th><th>Today</th><th class="n">Profit so far</th></tr>
+              <tr><td><b>Shivam Residency</b><div class="muted small">Pal, Surat</div></td><td>Patel Builders</td><td><div class="bar"><b style="width:62%"></b></div><span class="small muted">62%</span></td><td><span class="chip green">Marked</span></td><td class="n pos">₹ 4,82,000</td></tr>
+              <tr><td><b>Culvert NH-48</b><div class="muted small">Ankleshwar</div></td><td>R&amp;B Dept.</td><td><div class="bar"><b style="width:35%"></b></div><span class="small muted">35%</span></td><td><span class="chip amber">Pending</span></td><td class="n pos">₹ 1,10,500</td></tr>
+              <tr><td><b>Krishna Warehouse</b><div class="muted small">Kamrej</div></td><td>Krishna Logistics</td><td><div class="bar"><b style="width:80%"></b></div><span class="small muted">80%</span></td><td><span class="chip">On hold</span></td><td class="n neg">− ₹ 36,200</td></tr>
+            </table></div>
+          <div class="card"><div class="card-h"><h4>Vehicles today</h4><span class="r">View all →</span></div>
+            <table class="t"><tr><th>Vehicle</th><th>Driver</th><th>Site</th><th>Today</th><th class="n">Month income</th></tr>
+              <tr><td><b>GJ-05-BX-4521</b> <span class="muted small">Truck</span></td><td>Jignesh S.</td><td>Shivam Residency</td><td>6 trips</td><td class="n">₹ 1,38,000</td></tr>
+              <tr><td><b>GJ-05-CL-1190</b> <span class="muted small">JCB</span></td><td>Imran S.</td><td>Culvert NH-48</td><td>7.5 hrs</td><td class="n">₹ 1,62,400</td></tr>
+              <tr><td><b>GJ-19-T-7744</b> <span class="muted small">Tractor</span></td><td>—</td><td>Krishna Warehouse</td><td><span class="chip red">Idle 4 days</span></td><td class="n">₹ 18,000</td></tr>
+            </table></div>
+        </div>
+        <div>
+          <div class="card"><div class="card-h"><h4>Alerts</h4><span class="chip red">6</span><span class="r">All alerts →</span></div>
+            <div class="alert"><span class="dot red"></span><div><b>Insurance expired</b><div class="muted small">GJ-19-T-7744 · 2 Dec 2026</div></div></div>
+            <div class="alert"><span class="dot amber"></span><div><b>PUC expires in 6 days</b><div class="muted small">GJ-05-BX-4521 · 14 Dec 2026</div></div></div>
+            <div class="alert"><span class="dot amber"></span><div><b>Service due</b><div class="muted small">JCB GJ-05-CL-1190 · 2,460 / 2,500 hrs</div></div></div>
+            <div class="alert"><span class="dot red"></span><div><b>Unusual diesel</b><div class="muted small">GJ-05-BX-4521 · 3.1 km/l vs 4.0</div></div></div>
+            <div class="alert"><span class="dot blue"></span><div><b>Invoice overdue</b><div class="muted small">INV-2026-0012 · ₹ 3,40,000</div></div></div>
+            <div class="alert"><span class="dot blue"></span><div><b>Idle machine</b><div class="muted small">Tractor GJ-19-T-7744 · 4 days</div></div></div>
+          </div>
+          <div class="card"><div class="card-h"><h4>This month</h4></div>
+            <dl class="kv"><dt>Billed</dt><dd>₹ 12,40,000</dd><dt>Received</dt><dd>₹ 8,10,000</dd><dt>Labour cost</dt><dd>₹ 3,62,850</dd><dt>Vehicle income</dt><dd>₹ 3,18,400</dd></dl></div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>Purpose</h4><ul><li>One look at the whole business every morning</li></ul>
+      <h4>On this page</h4><ul><li>4 cards: active sites, workers present today, pending client payments, this month's expenses</li><li>Sites with progress, today's attendance status and profit so far</li><li>Vehicles with today's work and month income</li><li>Latest alerts (links to O-02)</li><li>Month summary: billed, received, labour cost, vehicle income</li></ul>
+      <h4>Actions</h4><ul><li>Quick add: expense, usage, invoice</li><li>Click a site, vehicle or alert to open it</li></ul>
+      <h4>Data</h4><ul><li><code>spDashboardStats</code>, <code>spSitesGet</code>, <code>spVehiclesGet</code>, <code>spAlertsGet</code>, <code>spReportSiteProfitLoss</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-02 -->
+  <div class="screen" id="O-02" data-role="owner" data-title="Alerts" data-device="desktop" data-nav="Alerts">
+    <div class="ui">
+      <div class="ph-title"><h1>Alerts</h1><span class="sub">Calculated from current data, nothing to set up</span></div>
+      <div class="tabs"><span class="on">All (6)</span><span>Documents (2)</span><span>Service (1)</span><span>Idle (1)</span><span>Diesel (1)</span><span>Payments (1)</span></div>
+      <div class="card">
+        <table class="t"><tr><th>Type</th><th>Details</th><th>Date</th><th></th></tr>
+          <tr><td><span class="chip red">Document</span></td><td><b>GJ-19-T-7744</b> — Insurance expired</td><td>02-12-2026</td><td><span class="btn sm">Update vehicle</span></td></tr>
+          <tr><td><span class="chip amber">Document</span></td><td><b>GJ-05-BX-4521</b> — PUC expires on 14-12-2026</td><td>14-12-2026</td><td><span class="btn sm">Update vehicle</span></td></tr>
+          <tr><td><span class="chip amber">Service</span></td><td><b>GJ-05-CL-1190</b> — service due at 2,500 hrs (current 2,460)</td><td>—</td><td><span class="btn sm">Record service</span></td></tr>
+          <tr><td><span class="chip red">Diesel</span></td><td><b>GJ-05-BX-4521</b> — fuel average 3.1 km/l against expected 4.0</td><td>Dec 2026</td><td><span class="btn sm">View fuel</span></td></tr>
+          <tr><td><span class="chip blue">Idle</span></td><td><b>GJ-19-T-7744</b> — not used in the last 3 days</td><td>—</td><td><span class="btn sm">View vehicle</span></td></tr>
+          <tr><td><span class="chip blue">Payment</span></td><td><b>INV-2026-0012</b> — Patel Builders owes ₹ 3,40,000 (due 30-11-2026)</td><td>30-11-2026</td><td><span class="btn sm">Record payment</span></td></tr>
+        </table>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>Alert rules (simple and fixed)</h4><ul><li><b>Document:</b> Insurance / PUC / Fitness / Permit expires within 15 days, or has expired</li><li><b>Service:</b> 90% of the service interval used</li><li><b>Idle:</b> vehicle on a site with no entry for 3 days</li><li><b>Diesel:</b> month fuel average more than 20% worse than expected</li><li><b>Payment:</b> invoice past its due date with an amount pending</li></ul>
+      <h4>Actions</h4><ul><li>Each alert has a button that opens the right page to fix it</li><li>Alerts go away by themselves once the data is fixed</li></ul>
+      <h4>Data</h4><ul><li><code>spAlertsGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-03 -->
+  <div class="screen" id="O-03" data-role="owner" data-title="Sites" data-device="desktop" data-nav="Sites">
+    <div class="ui">
+      <div class="ph-title"><h1>Sites</h1><span class="sub">4 sites</span><div class="acts"><span class="btn pri">＋ Add site</span></div></div>
+      <div class="toolbar"><div class="inp">Search site or client…</div><div class="inp sel">Status: All</div><div class="inp sel">Client: All</div></div>
+      <div class="card" style="padding:0">
+        <table class="t"><tr><th>Site</th><th>Client</th><th>Supervisor</th><th class="n">Contract value</th><th>Dates</th><th>Progress</th><th>Status</th><th></th></tr>
+          <tr><td><b>Shivam Residency</b><div class="muted small">Pal, Surat</div></td><td>Patel Builders</td><td>Ramesh Patel</td><td class="n">₹ 48,00,000</td><td class="small">01-04-2026 → 31-03-2027</td><td><div class="bar"><b style="width:62%"></b></div><span class="small muted">62%</span></td><td><span class="chip green">Active</span></td><td><span class="btn sm">Open</span></td></tr>
+          <tr><td><b>Culvert NH-48</b><div class="muted small">Ankleshwar</div></td><td>R&amp;B Dept.</td><td>Mahesh Rathod</td><td class="n">₹ 22,50,000</td><td class="small">15-08-2026 → 28-02-2027</td><td><div class="bar"><b style="width:35%"></b></div><span class="small muted">35%</span></td><td><span class="chip green">Active</span></td><td><span class="btn sm">Open</span></td></tr>
+          <tr><td><b>Krishna Warehouse</b><div class="muted small">Kamrej</div></td><td>Krishna Logistics</td><td>Ramesh Patel</td><td class="n">₹ 15,00,000</td><td class="small">10-01-2026 → —</td><td><div class="bar"><b style="width:80%"></b></div><span class="small muted">80%</span></td><td><span class="chip amber">On Hold</span></td><td><span class="btn sm">Open</span></td></tr>
+          <tr><td><b>Green Park Road</b><div class="muted small">Adajan</div></td><td>Surat Municipal Corp.</td><td>Mahesh Rathod</td><td class="n">₹ 9,80,000</td><td class="small">01-02-2026 → 30-06-2026</td><td><div class="bar"><b style="width:100%"></b></div><span class="small muted">100%</span></td><td><span class="chip">Completed</span></td><td><span class="btn sm">Open</span></td></tr>
+        </table>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>All sites with client, supervisor, contract value, dates, latest progress and status</li><li>Search and filter by status and client</li></ul>
+      <h4>Actions</h4><ul><li>Add site → O-04</li><li>Open → Site Details O-05</li></ul>
+      <h4>Data</h4><ul><li><code>spSitesGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-04 -->
+  <div class="screen" id="O-04" data-role="owner" data-title="Add / Edit Site" data-device="desktop" data-nav="Sites">
+    <div class="ui">
+      <div class="ph-title"><h1>Add site</h1><span class="sub">Sites › New</span></div>
+      <div class="card" style="max-width:720px">
+        <div class="form">
+          <div class="fld"><label>Client <em>*</em></label><div class="inp sel val">Patel Builders</div><div class="hint">Not in the list? <span style="color:var(--blue)">＋ Add client</span></div></div>
+          <div class="fld"><label>Site name <em>*</em></label><div class="inp val">Shivam Residency</div></div>
+          <div class="fld full"><label>Location <em>*</em></label><div class="inp val">Near Pal RTO, Pal, Surat</div></div>
+          <div class="fld"><label>Contract value (₹) <em>*</em></label><div class="inp val">48,00,000</div></div>
+          <div class="fld"><label>Supervisor</label><div class="inp sel val">Ramesh Patel</div></div>
+          <div class="fld"><label>Start date <em>*</em></label><div class="inp val">01-04-2026</div></div>
+          <div class="fld"><label>End date</label><div class="inp">dd-mm-yyyy</div></div>
+          <div class="fld"><label>Status</label><div class="inp sel val">Active</div><div class="hint">Active · On Hold · Completed</div></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><span class="btn">Cancel</span><span class="btn pri">Save site</span></div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>Fields</h4><ul><li>Client, site name, location, contract value, start date (required)</li><li>End date, supervisor, status (optional)</li></ul>
+      <h4>Rules</h4><ul><li>A supervisor sees only the sites where they are selected</li><li>The same form is used for editing</li><li>A site with records cannot be deleted. Mark it Completed instead</li></ul>
+      <h4>Data</h4><ul><li><code>spSitesManage</code> (INSERT / UPDATE), <code>spClientsGet</code>, <code>spUsersGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-05 -->
+  <div class="screen" id="O-05" data-role="owner" data-title="Site Details" data-device="desktop" data-nav="Sites">
+    <div class="ui">
+      <div class="ph-title"><h1>Shivam Residency</h1><span class="chip green">Active</span><span class="sub">Patel Builders · Pal, Surat</span><div class="acts"><span class="btn">Edit</span><span class="btn pri">＋ Invoice</span></div></div>
+      <div class="tabs"><span class="on">Overview</span><span>Workers (18)</span><span>Vehicles (2)</span><span>Progress</span><span>Expenses</span><span>Invoices</span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">Contract value</div><div class="v">₹ 48.0 L</div></div>
+        <div class="kpi"><div class="l">Billed</div><div class="v">₹ 28.5 L</div><div class="s">Received ₹ 25.1 L</div></div>
+        <div class="kpi"><div class="l">Total cost</div><div class="v">₹ 23.7 L</div><div class="s">labour + expenses + machines</div></div>
+        <div class="kpi"><div class="l">Profit so far</div><div class="v pos">₹ 4.8 L</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><div class="card-h"><h4>Details</h4></div>
+          <dl class="kv"><dt>Client</dt><dd>Patel Builders · 98240 55667</dd><dt>Location</dt><dd>Near Pal RTO, Pal, Surat</dd><dt>Supervisor</dt><dd>Ramesh Patel</dd><dt>Start</dt><dd>01-04-2026</dd><dt>End</dt><dd>31-03-2027</dd></dl>
+          <div class="card-h" style="margin-top:12px"><h4>Cost split</h4></div>
+          <table class="t"><tr><td>Labour</td><td class="n">₹ 14,20,500</td></tr><tr><td>Site expenses (material, transport)</td><td class="n">₹ 5,96,000</td></tr><tr><td>Machines used on site</td><td class="n">₹ 3,52,000</td></tr><tr class="tot"><td>Total</td><td class="n">₹ 23,68,500</td></tr></table></div>
+        <div class="card"><div class="card-h"><h4>Progress timeline</h4><span class="r">＋ Add update</span></div>
+          <div class="tl">
+            <div class="e"><b>62%</b> · 05-12-2026 · Ramesh Patel<div class="muted">4th floor slab casting done.</div><div class="ph" style="width:120px;height:60px;margin-top:4px">photo</div></div>
+            <div class="e"><b>55%</b> · 20-11-2026 · Ramesh Patel<div class="muted">3rd floor brickwork complete.</div></div>
+            <div class="e"><b>48%</b> · 02-11-2026 · Ramesh Patel<div class="muted">3rd floor slab done, curing started.</div></div>
+          </div></div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>Tabs</h4><ul><li><b>Overview:</b> contract, billed and received, cost split, profit so far, progress timeline</li><li><b>Workers:</b> workers currently on this site</li><li><b>Vehicles:</b> vehicles on this site and their usage here</li><li><b>Progress:</b> full timeline with photos</li><li><b>Expenses / Invoices:</b> filtered lists for this site</li></ul>
+      <h4>Profit formula</h4><ul><li>Billed − (labour + site expenses + machine usage on this site)</li></ul>
+      <h4>Data</h4><ul><li><code>spSitesGet</code>, <code>spSiteProgressGet</code>, <code>spReportSiteProfitLoss</code>, <code>spWorkersGet</code>, <code>spVehiclesGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-06 -->
+  <div class="screen" id="O-06" data-role="owner" data-title="Clients" data-device="desktop" data-nav="Clients">
+    <div class="ui">
+      <div class="dim">
+      <div class="ph-title"><h1>Clients</h1><div class="acts"><span class="btn pri">＋ Add client</span></div></div>
+      <div class="card" style="padding:0">
+        <table class="t"><tr><th>Client</th><th>Phone</th><th>GST No.</th><th>Sites</th><th class="n">Billed</th><th class="n">Pending</th><th></th></tr>
+          <tr><td><b>Patel Builders</b></td><td>98240 55667</td><td>24ABCDE1234F1Z5</td><td>1</td><td class="n">₹ 28,50,000</td><td class="n neg">₹ 3,40,000</td><td><span class="btn sm">Ledger</span></td></tr>
+          <tr><td><b>R&amp;B Dept.</b></td><td>0261 2423456</td><td>—</td><td>1</td><td class="n">₹ 7,20,000</td><td class="n neg">₹ 6,45,400</td><td><span class="btn sm">Ledger</span></td></tr>
+          <tr><td><b>Krishna Logistics</b></td><td>99099 22110</td><td>24PQRSX5678K1Z2</td><td>1</td><td class="n">₹ 10,80,000</td><td class="n">₹ 0</td><td><span class="btn sm">Ledger</span></td></tr>
+        </table></div>
+      </div>
+      <div class="overlay"><div class="modal">
+        <div class="modal-h">Add client<span>✕</span></div>
+        <div class="modal-b"><div class="form">
+          <div class="fld full"><label>Client name <em>*</em></label><div class="inp">e.g. Patel Builders</div></div>
+          <div class="fld"><label>Phone <em>*</em></label><div class="inp">10-digit mobile</div></div>
+          <div class="fld"><label>Email</label><div class="inp">optional</div></div>
+          <div class="fld full"><label>Address</label><div class="inp">optional</div></div>
+          <div class="fld"><label>GST number</label><div class="inp">optional</div></div>
+        </div></div>
+        <div class="modal-f"><span class="btn">Cancel</span><span class="btn pri">Save</span></div>
+      </div></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Client list with phone, GST, number of sites, total billed and pending</li><li>Add / edit in a popup (shown)</li></ul>
+      <h4>Actions</h4><ul><li>Ledger → O-07</li></ul>
+      <h4>Data</h4><ul><li><code>spClientsGet</code>, <code>spClientsManage</code>, <code>spReportClientOutstanding</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-07 -->
+  <div class="screen" id="O-07" data-role="owner" data-title="Client Ledger" data-device="desktop" data-nav="Clients">
+    <div class="ui">
+      <div class="ph-title"><h1>Patel Builders — Ledger</h1><span class="sub">Clients › Patel Builders</span><div class="acts"><span class="btn">Print</span><span class="btn">Export CSV</span></div></div>
+      <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi"><div class="l">Total billed</div><div class="v">₹ 28,50,000</div></div>
+        <div class="kpi"><div class="l">Total received</div><div class="v">₹ 25,10,000</div></div>
+        <div class="kpi warn"><div class="l">Pending</div><div class="v">₹ 3,40,000</div></div>
+      </div>
+      <div class="card" style="padding:0">
+        <table class="t"><tr><th>Date</th><th>Type</th><th>Reference</th><th>Details</th><th class="n">Debit</th><th class="n">Credit</th><th class="n">Balance</th></tr>
+          <tr><td>15-06-2026</td><td><span class="chip">Invoice</span></td><td>INV-2026-0004</td><td>RA Bill 1 — foundation</td><td class="n">8,50,000</td><td class="n">—</td><td class="n">8,50,000</td></tr>
+          <tr><td>02-07-2026</td><td><span class="chip green">Payment</span></td><td>INV-2026-0004</td><td>Bank - NEFT 22816</td><td class="n">—</td><td class="n">8,50,000</td><td class="n">0</td></tr>
+          <tr><td>20-09-2026</td><td><span class="chip">Invoice</span></td><td>INV-2026-0008</td><td>RA Bill 2 — ground + 1st floor</td><td class="n">10,00,000</td><td class="n">—</td><td class="n">10,00,000</td></tr>
+          <tr><td>10-10-2026</td><td><span class="chip green">Payment</span></td><td>INV-2026-0008</td><td>Cheque - 004512</td><td class="n">—</td><td class="n">10,00,000</td><td class="n">0</td></tr>
+          <tr><td>31-10-2026</td><td><span class="chip">Invoice</span></td><td>INV-2026-0012</td><td>RA Bill 3 — 2nd &amp; 3rd floor</td><td class="n">10,00,000</td><td class="n">—</td><td class="n">10,00,000</td></tr>
+          <tr><td>25-11-2026</td><td><span class="chip green">Payment</span></td><td>INV-2026-0012</td><td>UPI</td><td class="n">—</td><td class="n">6,60,000</td><td class="n neg">3,40,000</td></tr>
+        </table></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Totals: billed, received, pending</li><li>Every invoice (debit) and payment (credit) in date order, with a running balance</li></ul>
+      <h4>Actions</h4><ul><li>Print or export to share with the client</li></ul>
+      <h4>Data</h4><ul><li><code>spClientLedgerGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-08 -->
+  <div class="screen" id="O-08" data-role="owner" data-title="Workers" data-device="desktop" data-nav="Workers">
+    <div class="ui">
+      <div class="ph-title"><h1>Workers</h1><span class="sub">45 active</span><div class="acts"><span class="btn pri">＋ Add worker</span></div></div>
+      <div class="toolbar"><div class="inp">Search name or phone…</div><div class="inp sel">Site: All</div><div class="inp sel">Skill: All</div><div class="inp sel">Active</div></div>
+      <div class="card" style="padding:0">
+        <table class="t"><tr><th>Name</th><th>Phone</th><th>Skill</th><th class="n">Daily wage</th><th>Current site</th><th>This month</th><th class="n">Pending wage</th><th></th></tr>
+          <tr><td><b>Suresh Vasava</b></td><td>97120 33445</td><td>Mason</td><td class="n">₹ 900</td><td>Shivam Residency</td><td>6 P · 1 H</td><td class="n">₹ 4,950</td><td><span class="btn sm">Open</span></td></tr>
+          <tr><td><b>Raju Gamit</b></td><td>—</td><td>Helper</td><td class="n">₹ 600</td><td>Shivam Residency</td><td>7 P</td><td class="n">₹ 2,200</td><td><span class="btn sm">Open</span></td></tr>
+          <tr><td><b>Kiran Chaudhary</b></td><td>98980 77112</td><td>Carpenter</td><td class="n">₹ 850</td><td>Culvert NH-48</td><td>5 P · 1 OT</td><td class="n">₹ 5,312</td><td><span class="btn sm">Open</span></td></tr>
+          <tr><td><b>Manoj Yadav</b></td><td>90990 11234</td><td>Bar Bender</td><td class="n">₹ 800</td><td>Culvert NH-48</td><td>6 P · 1 A</td><td class="n">₹ 4,800</td><td><span class="btn sm">Open</span></td></tr>
+          <tr><td><b>Sunita Vasava</b></td><td>—</td><td>Helper</td><td class="n">₹ 550</td><td>Shivam Residency</td><td>7 P</td><td class="n">₹ 3,850</td><td><span class="btn sm">Open</span></td></tr>
+        </table></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Workers with skill, daily wage, current site</li><li>This month's attendance in short (P / H / OT / A)</li><li>Pending wage (earned − advances − salary paid)</li><li>Filters: site, skill, active or inactive</li></ul>
+      <h4>Actions</h4><ul><li>Add / edit → O-09 · Open → O-10</li><li>Workers who leave are marked inactive, not deleted</li></ul>
+      <h4>Data</h4><ul><li><code>spWorkersGet</code>, <code>spWageSummaryGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-09 -->
+  <div class="screen" id="O-09" data-role="owner" data-title="Add / Edit Worker" data-device="desktop" data-nav="Workers">
+    <div class="ui">
+      <div class="dim"><div class="ph-title"><h1>Workers</h1></div><div class="card" style="height:300px"></div></div>
+      <div class="overlay"><div class="modal">
+        <div class="modal-h">Add worker<span>✕</span></div>
+        <div class="modal-b"><div class="form">
+          <div class="fld full"><label>Full name <em>*</em></label><div class="inp val">Suresh Vasava</div></div>
+          <div class="fld"><label>Phone</label><div class="inp val">97120 33445</div></div>
+          <div class="fld"><label>Skill <em>*</em></label><div class="inp val">Mason</div><div class="hint">Free text: Mason, Helper, Carpenter…</div></div>
+          <div class="fld"><label>Daily wage (₹) <em>*</em></label><div class="inp val">900</div></div>
+          <div class="fld"><label>Current site</label><div class="inp sel val">Shivam Residency</div></div>
+          <div class="fld full"><label><input type="checkbox" checked disabled> Active</label></div>
+        </div></div>
+        <div class="modal-f"><span class="btn">Cancel</span><span class="btn pri">Save worker</span></div>
+      </div></div>
+    </div>
+    <aside class="notes">
+      <h4>Fields</h4><ul><li>Name, skill, daily wage (required)</li><li>Phone, current site, active (optional)</li></ul>
+      <h4>Rules</h4><ul><li>Changing the daily wage only affects future attendance; old days keep the old wage</li><li>Moving a worker to another site keeps their old attendance at the old site</li></ul>
+      <h4>Data</h4><ul><li><code>spWorkersManage</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-10 -->
+  <div class="screen" id="O-10" data-role="owner" data-title="Worker Details" data-device="desktop" data-nav="Workers">
+    <div class="ui">
+      <div class="ph-title"><h1>Suresh Vasava</h1><span class="chip">Mason</span><span class="sub">₹ 900 / day · Shivam Residency · 97120 33445</span><div class="acts"><span class="btn">Edit</span><span class="btn">Give advance</span><span class="btn pri">Pay salary</span></div></div>
+      <div class="grid2">
+        <div class="card"><div class="card-h"><h4>December 2026</h4><span class="r">‹ Nov &nbsp; Jan ›</span></div>
+          <div class="cal">
+            <div class="hd">M</div><div class="hd">T</div><div class="hd">W</div><div class="hd">T</div><div class="hd">F</div><div class="hd">S</div><div class="hd">S</div>
+            <div class="P">1 P</div><div class="P">2 P</div><div class="H">3 H</div><div class="P">4 P</div><div class="O">5 OT</div><div class="P">6 P</div><div class="A">7 A</div>
+            <div class="P">8 P</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div>
+            <div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div>
+          </div>
+          <div class="small muted" style="margin-top:8px">P Present · H Half day · OT Overtime · A Absent</div></div>
+        <div class="card"><div class="card-h"><h4>Wage this month</h4></div>
+          <table class="t"><tr><td>Present 6 days × ₹ 900</td><td class="n">5,400</td></tr><tr><td>Half day 1 × ₹ 450</td><td class="n">450</td></tr><tr><td>Overtime 1 day (2 hrs)</td><td class="n">1,125</td></tr><tr class="tot"><td>Earned</td><td class="n">6,975</td></tr><tr><td>Advances</td><td class="n neg">− 2,000</td></tr><tr><td>Salary paid</td><td class="n">− 0</td></tr><tr class="tot"><td>Pending</td><td class="n">₹ 4,975</td></tr></table></div>
+      </div>
+      <div class="card"><div class="card-h"><h4>Advances &amp; salary payments</h4></div>
+        <table class="t"><tr><th>Date</th><th>Type</th><th class="n">Amount</th><th>Notes</th><th>Given by</th></tr>
+          <tr><td>04-12-2026</td><td><span class="chip amber">Advance</span></td><td class="n">2,000</td><td>Medical</td><td>Ramesh Patel</td></tr>
+          <tr><td>30-11-2026</td><td><span class="chip green">Salary</span></td><td class="n">18,450</td><td>Nov 2026 settlement</td><td>Vikram Shah</td></tr>
+        </table></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Profile line: skill, wage, site, phone</li><li>Month calendar coloured by attendance status</li><li>Wage calculation for the month, step by step</li><li>All advances and salary payments</li></ul>
+      <h4>Actions</h4><ul><li>Edit (O-09), give advance or pay salary (O-13), wage slip (O-14)</li></ul>
+      <h4>Data</h4><ul><li><code>spWorkersGet</code>, <code>spAttendanceGet</code>, <code>spWageSummaryGet</code>, <code>spSalaryGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-11 -->
+  <div class="screen" id="O-11" data-role="owner" data-title="Attendance Register" data-device="desktop" data-nav="Attendance">
+    <div class="ui">
+      <div class="ph-title"><h1>Attendance</h1><div class="acts"><span class="btn">Export</span><span class="btn pri">Mark today</span></div></div>
+      <div class="toolbar"><div class="inp sel val">Site: Shivam Residency</div><div class="inp sel val">Month: Dec 2026</div><span class="chip green">Today marked by Ramesh Patel, 9:12 AM</span></div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table class="t reg"><tr><th>Worker</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>…</th><th class="n">Days</th><th class="n">Earned</th></tr>
+          <tr><td><b>Suresh Vasava</b></td><td class="c P">P</td><td class="c P">P</td><td class="c H">H</td><td class="c P">P</td><td class="c O">OT</td><td class="c P">P</td><td class="c A">A</td><td class="c P">P</td><td></td><td class="n">7.5</td><td class="n">6,975</td></tr>
+          <tr><td><b>Raju Gamit</b></td><td class="c P">P</td><td class="c P">P</td><td class="c P">P</td><td class="c P">P</td><td class="c P">P</td><td class="c P">P</td><td class="c A">A</td><td class="c P">P</td><td></td><td class="n">7</td><td class="n">4,200</td></tr>
+          <tr><td><b>Sunita Vasava</b></td><td class="c P">P</td><td class="c P">P</td><td class="c P">P</td><td class="c H">H</td><td class="c P">P</td><td class="c P">P</td><td class="c A">A</td><td class="c P">P</td><td></td><td class="n">6.5</td><td class="n">3,575</td></tr>
+          <tr><td><b>Bhavesh Rathva</b></td><td class="c P">P</td><td class="c A">A</td><td class="c P">P</td><td class="c P">P</td><td class="c O">OT</td><td class="c P">P</td><td class="c A">A</td><td class="c P">P</td><td></td><td class="n">6</td><td class="n">3,750</td></tr>
+        </table></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Month register for one site: workers × days, with total days and earned amount</li><li>Shows who marked today's attendance and when</li></ul>
+      <h4>Actions</h4><ul><li>"Mark today" opens the same marking screen as the supervisor (S-02)</li><li>The owner can correct any day</li></ul>
+      <h4>Data</h4><ul><li><code>spAttendanceGet</code> (history mode), <code>spAttendanceManage</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-12 -->
+  <div class="screen" id="O-12" data-role="owner" data-title="Wages" data-device="desktop" data-nav="Wages">
+    <div class="ui">
+      <div class="ph-title"><h1>Wages</h1><span class="sub">Calculated from attendance and payments</span><div class="acts"><span class="btn">Print all slips</span></div></div>
+      <div class="toolbar"><div class="inp val">From: 01-12-2026</div><div class="inp val">To: 15-12-2026</div><div class="inp sel val">Site: All</div></div>
+      <div class="card" style="padding:0">
+        <table class="t"><tr><th>Worker</th><th class="n">P</th><th class="n">H</th><th class="n">OT</th><th class="n">A</th><th class="n">Earned</th><th class="n">Advances</th><th class="n">Paid</th><th class="n">Pending</th><th></th></tr>
+          <tr><td><b>Suresh Vasava</b><div class="muted small">Mason · ₹ 900</div></td><td class="n">6</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">6,975</td><td class="n">2,000</td><td class="n">0</td><td class="n"><b>4,975</b></td><td><span class="btn sm pri">Pay</span> <span class="btn sm">Slip</span></td></tr>
+          <tr><td><b>Raju Gamit</b><div class="muted small">Helper · ₹ 600</div></td><td class="n">7</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">4,200</td><td class="n">2,000</td><td class="n">0</td><td class="n"><b>2,200</b></td><td><span class="btn sm pri">Pay</span> <span class="btn sm">Slip</span></td></tr>
+          <tr><td><b>Kiran Chaudhary</b><div class="muted small">Carpenter · ₹ 850</div></td><td class="n">5</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">5,312</td><td class="n">0</td><td class="n">0</td><td class="n"><b>5,312</b></td><td><span class="btn sm pri">Pay</span> <span class="btn sm">Slip</span></td></tr>
+          <tr><td><b>Sunita Vasava</b><div class="muted small">Helper · ₹ 550</div></td><td class="n">6</td><td class="n">1</td><td class="n">0</td><td class="n">1</td><td class="n">3,575</td><td class="n">0</td><td class="n">3,575</td><td class="n"><span class="chip green">Paid</span></td><td><span class="btn sm">Slip</span></td></tr>
+          <tr class="tot"><td>Total (45 workers)</td><td></td><td></td><td></td><td></td><td class="n">1,84,620</td><td class="n">21,000</td><td class="n">3,575</td><td class="n">1,60,045</td><td></td></tr>
+        </table></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Choose a period (e.g. 1st–15th) and optionally a site</li><li>Per worker: day counts, earned, advances, salary paid, pending</li><li>Totals row</li></ul>
+      <h4>Formula</h4><ul><li>Earned = Present × wage + Half × wage/2 + Overtime × (wage + hours × wage/8)</li><li>Pending = Earned − Advances − Paid</li></ul>
+      <h4>Actions</h4><ul><li>Pay → O-13 · Slip → O-14</li></ul>
+      <h4>Data</h4><ul><li><code>spWageSummaryGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-13 -->
+  <div class="screen" id="O-13" data-role="owner" data-title="Pay Salary / Give Advance" data-device="desktop" data-nav="Wages">
+    <div class="ui">
+      <div class="dim"><div class="ph-title"><h1>Wages</h1></div><div class="card" style="height:300px"></div></div>
+      <div class="overlay"><div class="modal">
+        <div class="modal-h">Pay — Suresh Vasava<span>✕</span></div>
+        <div class="modal-b">
+          <div class="seg" style="margin-bottom:12px"><span class="o" style="padding:5px 14px">Salary</span><span style="padding:5px 14px">Advance</span></div>
+          <div class="card" style="background:var(--g50)"><dl class="kv"><dt>Period</dt><dd>01-12-2026 → 15-12-2026</dd><dt>Earned</dt><dd>₹ 6,975</dd><dt>Advances</dt><dd>₹ 2,000</dd><dt>Pending</dt><dd>₹ 4,975</dd></dl></div>
+          <div class="form">
+            <div class="fld"><label>Amount (₹) <em>*</em></label><div class="inp val">4,975</div></div>
+            <div class="fld"><label>Date <em>*</em></label><div class="inp val">15-12-2026</div></div>
+            <div class="fld full"><label>Notes</label><div class="inp">e.g. paid in cash</div></div>
+          </div>
+        </div>
+        <div class="modal-f"><span class="btn">Cancel</span><span class="btn">Save</span><span class="btn pri">Save &amp; print slip</span></div>
+      </div></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Choose <b>Salary</b> (settlement) or <b>Advance</b></li><li>Summary of the period so the owner pays the right amount</li><li>Amount is filled with the pending wage, and can be changed</li></ul>
+      <h4>Rules</h4><ul><li>Both types are saved in the Salary table, with type Advance or Salary</li><li>Supervisors can give advances from the phone (S-04), but cannot pay salary</li></ul>
+      <h4>Data</h4><ul><li><code>spSalaryManage</code>, <code>spWageSummaryGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-14 -->
+  <div class="screen" id="O-14" data-role="owner" data-title="Wage Slip (PDF)" data-device="plain" data-url="Wage slip — Suresh Vasava.pdf">
+    <div class="ui" style="background:var(--g200);padding:4px">
+      <div class="doc">
+        <div class="dh"><div><div class="logo"><span class="mk">B</span>Shah Constructions</div><div class="small muted">Surat, Gujarat · 98250 00001</div></div><div style="text-align:right"><h2>WAGE SLIP</h2><div class="small">01-12-2026 to 15-12-2026</div></div></div>
+        <dl class="kv" style="margin-bottom:14px"><dt>Worker</dt><dd>Suresh Vasava</dd><dt>Skill</dt><dd>Mason</dd><dt>Daily wage</dt><dd>₹ 900</dd><dt>Site</dt><dd>Shivam Residency</dd></dl>
+        <table class="t"><tr><th>Item</th><th class="n">Days / Hrs</th><th class="n">Amount (₹)</th></tr>
+          <tr><td>Present</td><td class="n">6</td><td class="n">5,400</td></tr><tr><td>Half day</td><td class="n">1</td><td class="n">450</td></tr><tr><td>Overtime (1 day + 2 hrs)</td><td class="n">1</td><td class="n">1,125</td></tr><tr><td>Absent</td><td class="n">1</td><td class="n">0</td></tr>
+          <tr class="tot"><td>Gross earned</td><td></td><td class="n">6,975</td></tr><tr><td>Less: advances</td><td></td><td class="n">2,000</td></tr><tr class="tot"><td>Net paid</td><td></td><td class="n">4,975</td></tr></table>
+        <div style="display:flex;justify-content:space-between;margin-top:40px" class="small"><span>Worker's signature / thumb</span><span>For Shah Constructions</span></div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Printable PDF: company name, period, worker, day-wise counts, gross, advances, net paid</li><li>Space for the worker's signature or thumb impression</li></ul>
+      <h4>Why</h4><ul><li>Clear written record that ends wage disputes</li><li>The owner can print it or share it on WhatsApp (workers do not log in)</li></ul>
+      <h4>Data</h4><ul><li><code>spWageSummaryGet</code> (one worker)</li></ul>
+    </aside>
+  </div>
+
+  <!-- O-15 -->
+  <div class="screen" id="O-15" data-role="owner" data-title="Vehicles" data-device="desktop" data-nav="Vehicles">
+    <div class="ui">
+      <div class="ph-title"><h1>Vehicles &amp; Machinery</h1><span class="sub">4 vehicles</span><div class="acts"><span class="btn pri">＋ Add vehicle</span></div></div>
+      <div class="toolbar"><div class="inp">Search number…</div><div class="inp sel">Type: All</div><div class="inp sel">Site: All</div></div>
+      <div class="card" style="padding:0">
+        <table class="t"><tr><th>Vehicle</th><th>Type</th><th>Driver</th><th>Site</th><th class="n">Rate</th><th>Reading</th><th>Next service</th><th>Documents</th><th></th></tr>
+          <tr><td><b>GJ-05-BX-4521</b><div class="muted small">Tata 1613</div></td><td>Truck</td><td>Jignesh Solanki</td><td>Shivam Residency</td><td class="n">₹ 2,300 /trip</td><td>84,210 km</td><td>90,000 km</td><td><span class="chip amber">PUC 6 days</span></td><td><span class="btn sm">Open</span></td></tr>
+          <tr><td><b>GJ-05-CL-1190</b><div class="muted small">JCB 3DX</div></td><td>JCB</td><td>Imran Shaikh</td><td>Culvert NH-48</td><td class="n">₹ 1,050 /hr</td><td>2,460 hrs</td><td><span class="chip amber">2,500 hrs</span></td><td><span class="chip green">OK</span></td><td><span class="btn sm">Open</span></td></tr>
+          <tr><td><b>GJ-19-T-7744</b><div class="muted small">Mahindra 575</div></td><td>Tractor</td><td>—</td><td>Krishna Warehouse</td><td class="n">₹ 900 /trip</td><td>12,880 km</td><td>15,000 km</td><td><span class="chip red">Insurance expired</span></td><td><span class="btn sm">Open</span></td></tr>
+          <tr><td><b>GJ-05-RR-0912</b><div class="muted small">Volvo SD110</div></td><td>Roller</td><td>—</td><td>— (yard)</td><td class="n">₹ 1,400 /hr</td><td>5,120 hrs</td><td>5,500 hrs</td><td><span class="chip green">OK</span></td><td><span class="btn sm">Open</span></td></tr>
+        </table></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Every vehicle with type, driver, current site, rate, current reading, next service and document status</li><li>Rate unit comes from the vehicle type (per trip or per hour)</li></ul>
+      <h4>Actions</h4><ul><li>Add / edit → O-16 · Open → O-17</li></ul>
+      <h4>Data</h4><ul><li><code>spVehiclesGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-16 -->
+  <div class="screen" id="O-16" data-role="owner" data-title="Add / Edit Vehicle" data-device="desktop" data-nav="Vehicles">
+    <div class="ui">
+      <div class="ph-title"><h1>Add vehicle</h1><span class="sub">Vehicles › New</span></div>
+      <div class="grid2" style="max-width:980px">
+        <div class="card"><div class="card-h"><h4>Vehicle</h4></div><div class="form">
+          <div class="fld"><label>Vehicle type <em>*</em></label><div class="inp sel val">Truck (per trip)</div></div>
+          <div class="fld"><label>Vehicle number <em>*</em></label><div class="inp val">GJ-05-BX-4521</div></div>
+          <div class="fld"><label>Model</label><div class="inp val">Tata 1613</div></div>
+          <div class="fld"><label>Rate per trip (₹) <em>*</em></label><div class="inp val">2,300</div></div>
+          <div class="fld"><label>Driver / operator</label><div class="inp sel val">Jignesh Solanki</div></div>
+          <div class="fld"><label>Current site</label><div class="inp sel val">Shivam Residency</div></div>
+        </div></div>
+        <div class="card"><div class="card-h"><h4>Readings &amp; service</h4></div><div class="form">
+          <div class="fld"><label>Current reading (km)</label><div class="inp val">84,210</div></div>
+          <div class="fld"><label>Last service at (km)</label><div class="inp val">80,000</div></div>
+          <div class="fld"><label>Service every (km)</label><div class="inp val">10,000</div></div>
+          <div class="fld"><label>Expected fuel average</label><div class="inp val">4.0</div><div class="hint">km per litre (truck) · litres per hour (machine)</div></div>
+        </div>
+        <div class="card-h" style="margin-top:12px"><h4>Document expiry dates</h4></div><div class="form">
+          <div class="fld"><label>Insurance</label><div class="inp val">18-08-2027</div></div>
+          <div class="fld"><label>PUC</label><div class="inp val">14-12-2026</div></div>
+          <div class="fld"><label>Fitness</label><div class="inp val">05-03-2027</div></div>
+          <div class="fld"><label>Permit</label><div class="inp val">30-06-2027</div></div>
+        </div></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;max-width:980px"><span class="btn">Cancel</span><span class="btn pri">Save vehicle</span></div>
+    </div>
+    <aside class="notes">
+      <h4>Fields</h4><ul><li>Type, number and rate are required. The rate label changes to "per trip" or "per hour" based on the type</li><li>Readings in km (truck, tractor) or engine hours (JCB, roller)</li><li>4 document expiry dates. No file upload, to keep it simple</li></ul>
+      <h4>Used for</h4><ul><li>Expiry dates → document alerts</li><li>Service interval → service due alert</li><li>Expected fuel average → unusual diesel alert</li></ul>
+      <h4>Data</h4><ul><li><code>spVehiclesManage</code>, <code>spVehicleTypeMasterGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-17 -->
+  <div class="screen" id="O-17" data-role="owner" data-title="Vehicle Details" data-device="desktop" data-nav="Vehicles">
+    <div class="ui">
+      <div class="ph-title"><h1>GJ-05-BX-4521</h1><span class="chip">Truck</span><span class="sub">Tata 1613 · Jignesh Solanki · Shivam Residency</span><div class="acts"><span class="btn">Edit</span><span class="btn">＋ Usage</span><span class="btn pri">＋ Service</span></div></div>
+      <div class="tabs"><span class="on">Overview</span><span>Usage log</span><span>Expenses</span><span>Service history</span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">Income (Dec)</div><div class="v">₹ 1,38,000</div><div class="s">60 trips × ₹ 2,300</div></div>
+        <div class="kpi"><div class="l">Expenses (Dec)</div><div class="v">₹ 61,400</div><div class="s">diesel, tyres</div></div>
+        <div class="kpi"><div class="l">Profit (Dec)</div><div class="v pos">₹ 76,600</div></div>
+        <div class="kpi warn"><div class="l">Fuel average</div><div class="v">3.1 km/l</div><div class="s">expected 4.0</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><div class="card-h"><h4>Documents</h4></div>
+          <table class="t"><tr><td>Insurance</td><td>18-08-2027</td><td><span class="chip green">OK</span></td></tr><tr><td>PUC</td><td>14-12-2026</td><td><span class="chip amber">6 days left</span></td></tr><tr><td>Fitness</td><td>05-03-2027</td><td><span class="chip green">OK</span></td></tr><tr><td>Permit</td><td>30-06-2027</td><td><span class="chip green">OK</span></td></tr></table></div>
+        <div class="card"><div class="card-h"><h4>Service</h4></div>
+          <dl class="kv"><dt>Current reading</dt><dd>84,210 km</dd><dt>Last service</dt><dd>80,000 km (12-10-2026)</dd><dt>Next service at</dt><dd>90,000 km</dd></dl>
+          <div class="bar" style="margin-top:10px"><b style="width:42%"></b></div><div class="small muted">4,210 of 10,000 km used</div></div>
+      </div>
+      <div class="card"><div class="card-h"><h4>Recent usage</h4><span class="r">Usage log →</span></div>
+        <table class="t"><tr><th>Date</th><th>Site / Rented to</th><th class="n">Trips</th><th class="n">Rate</th><th class="n">Amount</th><th>Reading</th></tr>
+          <tr><td>08-12-2026</td><td>Shivam Residency</td><td class="n">6</td><td class="n">2,300</td><td class="n">13,800</td><td>84,050 → 84,210</td></tr>
+          <tr><td>07-12-2026</td><td><span class="chip blue">Rented</span> Mehta Infra</td><td class="n">4</td><td class="n">2,800</td><td class="n">11,200</td><td>83,940 → 84,050</td></tr></table></div>
+    </div>
+    <aside class="notes">
+      <h4>Tabs</h4><ul><li><b>Overview:</b> month income, expenses, profit, fuel average, documents, service progress, recent usage</li><li><b>Usage log:</b> all trips or hours</li><li><b>Expenses:</b> diesel, repairs, parts, tyres for this vehicle</li><li><b>Service history:</b> all maintenance records</li></ul>
+      <h4>Data</h4><ul><li><code>spVehiclesGet</code>, <code>spVehicleUsageGet</code>, <code>spExpensesGet</code>, <code>spMaintenanceRecordsGet</code>, <code>spReportVehicleProfitLoss</code>, <code>spReportFuelEfficiency</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-18 -->
+  <div class="screen" id="O-18" data-role="owner" data-title="Vehicle Usage" data-device="desktop" data-nav="Vehicle Usage">
+    <div class="ui">
+      <div class="dim">
+      <div class="ph-title"><h1>Vehicle usage</h1><div class="acts"><span class="btn pri">＋ Add entry</span></div></div>
+      <div class="card" style="padding:0;height:260px"><table class="t"><tr><th>Date</th><th>Vehicle</th><th>Driver</th><th>Site / Rented to</th><th class="n">Qty</th><th class="n">Amount</th></tr>
+        <tr><td>08-12-2026</td><td>GJ-05-CL-1190</td><td>Imran S.</td><td>Culvert NH-48</td><td class="n">7.5 hrs</td><td class="n">7,875</td></tr>
+        <tr><td>08-12-2026</td><td>GJ-05-BX-4521</td><td>Jignesh S.</td><td>Shivam Residency</td><td class="n">6 trips</td><td class="n">13,800</td></tr></table></div>
+      </div>
+      <div class="overlay"><div class="modal">
+        <div class="modal-h">Add usage entry<span>✕</span></div>
+        <div class="modal-b"><div class="form">
+          <div class="fld"><label>Vehicle <em>*</em></label><div class="inp sel val">GJ-05-CL-1190 · JCB</div></div>
+          <div class="fld"><label>Date <em>*</em></label><div class="inp val">08-12-2026</div></div>
+          <div class="fld full"><label>Worked at <em>*</em></label><div class="seg"><span class="o" style="padding:5px 12px">Our site</span><span style="padding:5px 12px">Rented out</span></div></div>
+          <div class="fld"><label>Site</label><div class="inp sel val">Culvert NH-48</div></div>
+          <div class="fld"><label>Driver</label><div class="inp sel val">Imran Shaikh</div></div>
+          <div class="fld"><label>Start reading (hrs)</label><div class="inp val">2,452.5</div></div>
+          <div class="fld"><label>End reading (hrs)</label><div class="inp val">2,460.0</div></div>
+          <div class="fld"><label>Hours <em>*</em></label><div class="inp val">7.5</div></div>
+          <div class="fld"><label>Rate per hour (₹)</label><div class="inp val">1,050</div><div class="hint">Default from vehicle, can change</div></div>
+          <div class="fld full"><div class="card" style="margin:0;background:var(--accent-soft);border-color:#f3d3a4"><b>Amount: ₹ 7,875</b> <span class="small muted">(7.5 × 1,050)</span></div></div>
+        </div></div>
+        <div class="modal-f"><span class="btn">Cancel</span><span class="btn pri">Save</span></div>
+      </div></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>All usage entries of all vehicles, with filters for vehicle, site and dates</li><li>Add-entry popup (shown)</li></ul>
+      <h4>Rules</h4><ul><li>Truck: trips. JCB, roller: hours. The label follows the vehicle type</li><li>"Rented out" asks for the party name instead of a site</li><li>Amount = quantity × rate, calculated automatically</li><li>End reading updates the vehicle's current reading</li></ul>
+      <h4>Data</h4><ul><li><code>spVehicleUsageGet</code>, <code>spVehicleUsageManage</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-19 -->
+  <div class="screen" id="O-19" data-role="owner" data-title="Maintenance" data-device="desktop" data-nav="Maintenance">
+    <div class="ui">
+      <div class="ph-title"><h1>Maintenance</h1><div class="acts"><span class="btn pri">＋ Record service</span></div></div>
+      <div class="g21">
+        <div class="card"><div class="card-h"><h4>Service history</h4><div class="inp sel" style="margin-left:auto">All vehicles</div></div>
+          <table class="t"><tr><th>Date</th><th>Vehicle</th><th>Reading</th><th>Work done</th><th>Garage</th><th class="n">Cost</th><th>Bill</th></tr>
+            <tr><td>12-10-2026</td><td>GJ-05-BX-4521</td><td>80,000 km</td><td>Engine oil, filters, brake check</td><td>Shree Motors</td><td class="n">8,400</td><td><span class="chip">photo</span></td></tr>
+            <tr><td>28-09-2026</td><td>GJ-05-CL-1190</td><td>2,000 hrs</td><td>Hydraulic oil, grease, filters</td><td>JCB Service Centre</td><td class="n">14,750</td><td><span class="chip">photo</span></td></tr>
+            <tr><td>15-08-2026</td><td>GJ-05-RR-0912</td><td>5,000 hrs</td><td>Full service</td><td>Volvo dealer</td><td class="n">22,000</td><td><span class="chip">photo</span></td></tr></table></div>
+        <div class="card"><div class="card-h"><h4>Service status</h4></div>
+          <div class="mrow"><b>GJ-05-CL-1190</b><span class="r chip amber">Due · 40 hrs left</span></div>
+          <div class="mrow"><b>GJ-05-RR-0912</b><span class="r chip green">380 hrs left</span></div>
+          <div class="mrow"><b>GJ-05-BX-4521</b><span class="r chip green">5,790 km left</span></div>
+          <div class="mrow"><b>GJ-19-T-7744</b><span class="r chip green">2,120 km left</span></div></div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Service and repair history of all vehicles (filter by vehicle)</li><li>Service status: how much is left before the next service</li></ul>
+      <h4>Record service form</h4><ul><li>Vehicle, date, reading at service, work done, cost, garage, bill photo</li><li>Saving restarts the service count for that vehicle</li></ul>
+      <h4>Data</h4><ul><li><code>spMaintenanceRecordsGet</code>, <code>spMaintenanceRecordsManage</code>, <code>spVehiclesGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-20 -->
+  <div class="screen" id="O-20" data-role="owner" data-title="Expenses" data-device="desktop" data-nav="Expenses">
+    <div class="ui">
+      <div class="ph-title"><h1>Expenses</h1><span class="sub">Dec 2026 · ₹ 2,14,750</span><div class="acts"><span class="btn">Export</span><span class="btn pri">＋ Add expense</span></div></div>
+      <div class="toolbar"><div class="inp sel val">Dec 2026</div><div class="inp sel">Category: All</div><div class="inp sel">Site: All</div><div class="inp sel">Vehicle: All</div><div class="inp sel">Added by: All</div></div>
+      <div class="g21">
+        <div class="card" style="padding:0"><table class="t"><tr><th>Date</th><th>Category</th><th>Site / Vehicle</th><th>Notes</th><th class="n">Amount</th><th>Bill</th><th>By</th></tr>
+          <tr><td>08-12</td><td><span class="chip">Diesel</span></td><td>GJ-05-BX-4521</td><td>60 L · Reliance pump</td><td class="n">5,640</td><td><span class="chip">photo</span></td><td>Jignesh S.</td></tr>
+          <tr><td>07-12</td><td><span class="chip">Material</span></td><td>Shivam Residency</td><td>Cement 100 bags</td><td class="n">38,500</td><td><span class="chip">photo</span></td><td>Ramesh P.</td></tr>
+          <tr><td>06-12</td><td><span class="chip">Tyres</span></td><td>GJ-05-BX-4521</td><td>2 rear tyres</td><td class="n">32,000</td><td><span class="chip">photo</span></td><td>Vikram S.</td></tr>
+          <tr><td>05-12</td><td><span class="chip">Transport</span></td><td>Culvert NH-48</td><td>Shuttering material</td><td class="n">4,500</td><td>—</td><td>Mahesh R.</td></tr>
+          <tr><td>05-12</td><td><span class="chip">Repair</span></td><td>GJ-05-CL-1190</td><td>Hydraulic hose</td><td class="n">3,200</td><td><span class="chip">photo</span></td><td>Imran S.</td></tr></table></div>
+        <div class="card"><div class="card-h"><h4>By category</h4></div>
+          <table class="t"><tr><td>Diesel</td><td class="n">1,12,300</td></tr><tr><td>Material</td><td class="n">52,450</td></tr><tr><td>Tyres</td><td class="n">32,000</td></tr><tr><td>Transport</td><td class="n">9,800</td></tr><tr><td>Repair</td><td class="n">5,200</td></tr><tr><td>Other</td><td class="n">3,000</td></tr><tr class="tot"><td>Total</td><td class="n">2,14,750</td></tr></table></div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>All expenses with category, site and/or vehicle, notes, bill photo and who added it</li><li>Totals by category for the selected month</li></ul>
+      <h4>Add expense form</h4><ul><li>Date, category, amount, site and/or vehicle, litres (diesel only), notes, bill photo</li><li>Supervisors and drivers add from the phone (S-05, D-03). All entries show here</li></ul>
+      <h4>Data</h4><ul><li><code>spExpensesGet</code>, <code>spExpensesManage</code>, <code>spExpenseCategoryMasterGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-21 -->
+  <div class="screen" id="O-21" data-role="owner" data-title="Invoices" data-device="desktop" data-nav="Invoices">
+    <div class="ui">
+      <div class="ph-title"><h1>Invoices</h1><div class="acts"><span class="btn pri">＋ Create invoice</span></div></div>
+      <div class="toolbar"><div class="tabs" style="margin:0;border:0"><span class="on">All</span><span>Unpaid</span><span>Partial</span><span>Paid</span><span>Overdue</span></div><div class="inp sel" style="margin-left:auto">Client: All</div></div>
+      <div class="card" style="padding:0"><table class="t"><tr><th>Invoice</th><th>Date</th><th>Client · Site</th><th>Description</th><th class="n">Total</th><th class="n">Paid</th><th class="n">Pending</th><th>Due</th><th>Status</th></tr>
+        <tr><td><b>INV-2026-0014</b></td><td>01-12-2026</td><td>R&amp;B Dept. · Culvert NH-48</td><td>RA Bill 2 — box culvert</td><td class="n">4,72,000</td><td class="n">0</td><td class="n">4,72,000</td><td>31-12-2026</td><td><span class="chip">Unpaid</span></td></tr>
+        <tr><td><b>INV-2026-0013</b></td><td>15-11-2026</td><td>R&amp;B Dept. · Culvert NH-48</td><td>RA Bill 1 — excavation</td><td class="n">2,48,000</td><td class="n">74,600</td><td class="n">1,73,400</td><td>15-12-2026</td><td><span class="chip amber">Partial</span></td></tr>
+        <tr><td><b>INV-2026-0012</b></td><td>31-10-2026</td><td>Patel Builders · Shivam Residency</td><td>RA Bill 3 — 2nd &amp; 3rd floor</td><td class="n">10,00,000</td><td class="n">6,60,000</td><td class="n">3,40,000</td><td class="neg">30-11-2026</td><td><span class="chip red">Overdue</span></td></tr>
+        <tr><td><b>INV-2026-0011</b></td><td>15-10-2026</td><td>Krishna Logistics · Warehouse</td><td>Final bill</td><td class="n">10,80,000</td><td class="n">10,80,000</td><td class="n">0</td><td>—</td><td><span class="chip green">Paid</span></td></tr></table></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>All invoices with total, paid, pending, due date and status</li><li>Tabs by status. Overdue = past due date with an amount pending</li></ul>
+      <h4>Actions</h4><ul><li>Create → O-22 · Click a row → O-23</li></ul>
+      <h4>Data</h4><ul><li><code>spInvoicesGet</code> (Paid / Pending / Status calculated, not stored)</li></ul>
+    </aside>
+  </div>
+
+  <!-- O-22 -->
+  <div class="screen" id="O-22" data-role="owner" data-title="Create Invoice" data-device="desktop" data-nav="Invoices">
+    <div class="ui">
+      <div class="ph-title"><h1>Create invoice</h1><span class="sub">Invoices › New</span></div>
+      <div class="g21" style="max-width:980px">
+        <div class="card"><div class="form">
+          <div class="fld"><label>Site <em>*</em></label><div class="inp sel val">Culvert NH-48</div><div class="hint">Client: R&amp;B Dept. (from site)</div></div>
+          <div class="fld"><label>Invoice number</label><div class="inp">Auto: INV-2026-0015</div></div>
+          <div class="fld"><label>Invoice date <em>*</em></label><div class="inp val">08-12-2026</div></div>
+          <div class="fld"><label>Due date</label><div class="inp val">07-01-2027</div></div>
+          <div class="fld full"><label>Description <em>*</em></label><div class="inp val" style="height:58px">RA Bill 3 — wing walls and approach slab, as per measurement sheet dated 05-12-2026</div></div>
+          <div class="fld"><label>Amount (₹) <em>*</em></label><div class="inp val">3,50,000</div></div>
+          <div class="fld"><label>Tax %</label><div class="inp val">18</div></div>
+        </div></div>
+        <div class="card"><div class="card-h"><h4>Summary</h4></div>
+          <table class="t"><tr><td>Amount</td><td class="n">3,50,000</td></tr><tr><td>Tax (18%)</td><td class="n">63,000</td></tr><tr class="tot"><td>Total</td><td class="n">₹ 4,13,000</td></tr></table>
+          <div class="btn pri full" style="margin-top:12px">Save invoice</div><div class="btn full" style="margin-top:6px">Save &amp; download PDF</div></div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>Fields</h4><ul><li>Site (the client comes from the site), date, description, amount (required)</li><li>Due date, tax % (optional). The number is generated automatically if left empty</li></ul>
+      <h4>Rules</h4><ul><li>One invoice = one bill (no line items)</li><li>Total = amount + tax</li><li>An invoice with payments cannot be deleted</li></ul>
+      <h4>Data</h4><ul><li><code>spInvoicesManage</code>, <code>spSitesGet</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-23 -->
+  <div class="screen" id="O-23" data-role="owner" data-title="Invoice Details + Record Payment" data-device="desktop" data-nav="Invoices">
+    <div class="ui">
+      <div class="dim">
+        <div class="ph-title"><h1>INV-2026-0013</h1><span class="chip amber">Partial</span><div class="acts"><span class="btn">PDF</span><span class="btn pri">＋ Record payment</span></div></div>
+        <div class="grid2"><div class="card" style="height:150px"></div><div class="card" style="height:150px"></div></div>
+      </div>
+      <div class="overlay"><div class="modal">
+        <div class="modal-h">Record payment — INV-2026-0013<span>✕</span></div>
+        <div class="modal-b">
+          <div class="card" style="background:var(--g50)"><dl class="kv"><dt>Client</dt><dd>R&amp;B Dept.</dd><dt>Total</dt><dd>₹ 2,48,000</dd><dt>Paid so far</dt><dd>₹ 74,600</dd><dt>Pending</dt><dd>₹ 1,73,400</dd></dl></div>
+          <div class="form">
+            <div class="fld"><label>Amount (₹) <em>*</em></label><div class="inp val">1,73,400</div><div class="hint">Cannot be more than pending</div></div>
+            <div class="fld"><label>Date <em>*</em></label><div class="inp val">08-12-2026</div></div>
+            <div class="fld"><label>Mode <em>*</em></label><div class="inp sel val">Bank</div><div class="hint">Cash · UPI · Bank · Cheque</div></div>
+            <div class="fld"><label>Reference no.</label><div class="inp val">NEFT 99812</div></div>
+            <div class="fld full"><label>Notes</label><div class="inp">optional</div></div>
+          </div>
+        </div>
+        <div class="modal-f"><span class="btn">Cancel</span><span class="btn pri">Save payment</span></div>
+      </div></div>
+    </div>
+    <aside class="notes">
+      <h4>Invoice details page</h4><ul><li>Invoice info, client, site, amounts, status</li><li>List of payments received against it</li><li>Buttons: PDF (O-24), edit, record payment</li></ul>
+      <h4>Record payment popup (shown)</h4><ul><li>Shows total, paid and pending</li><li>Amount, date, mode, reference, notes</li><li>Saving updates the status: Unpaid → Partial → Paid</li></ul>
+      <h4>Data</h4><ul><li><code>spInvoicesGet</code>, <code>spClientPaymentsGet</code>, <code>spClientPaymentsManage</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-24 -->
+  <div class="screen" id="O-24" data-role="owner" data-title="Invoice (PDF)" data-device="plain" data-url="INV-2026-0015.pdf">
+    <div class="ui" style="background:var(--g200);padding:4px">
+      <div class="doc">
+        <div class="dh"><div><div class="logo"><span class="mk">B</span>Shah Constructions</div><div class="small muted">12, Ring Road, Surat · GSTIN 24AAAPS1234L1Z9 · 98250 00001</div></div><div style="text-align:right"><h2>TAX INVOICE</h2><div class="small">INV-2026-0015<br>Date: 08-12-2026<br>Due: 07-01-2027</div></div></div>
+        <div class="grid2" style="margin-bottom:14px"><div><div class="small muted">Bill to</div><b>R&amp;B Dept.</b><div class="small">Bharuch Division, Gujarat</div></div><div><div class="small muted">Site</div><b>Culvert NH-48</b><div class="small">Ankleshwar</div></div></div>
+        <table class="t"><tr><th>Description</th><th class="n">Amount (₹)</th></tr>
+          <tr><td>RA Bill 3 — wing walls and approach slab, as per measurement sheet dated 05-12-2026</td><td class="n">3,50,000.00</td></tr>
+          <tr><td class="n">Tax @ 18%</td><td class="n">63,000.00</td></tr>
+          <tr class="tot"><td class="n">Total</td><td class="n">4,13,000.00</td></tr></table>
+        <p class="small" style="margin-top:10px">Amount in words: Rupees Four Lakh Thirteen Thousand only</p>
+        <div style="display:flex;justify-content:space-between;margin-top:34px" class="small"><span>Bank: SBI · A/c 30012345678 · IFSC SBIN0001234</span><span>For Shah Constructions<br><br>Authorised signatory</span></div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Company details, invoice number, dates, client, site</li><li>Description, amount, tax, total, amount in words</li><li>Bank details and signature space</li></ul>
+      <h4>Note</h4><ul><li>Company name, address, GSTIN and bank details come from a small settings section in Masters (O-27)</li></ul>
+    </aside>
+  </div>
+
+  <!-- O-25 -->
+  <div class="screen" id="O-25" data-role="owner" data-title="Reports" data-device="desktop" data-nav="Reports">
+    <div class="ui">
+      <div class="ph-title"><h1>Reports</h1><div class="acts"><span class="btn">Print</span><span class="btn">Export CSV</span></div></div>
+      <div class="tabs"><span class="on">Site P&amp;L</span><span>Vehicle P&amp;L</span><span>Monthly labour cost</span><span>Fuel efficiency</span><span>Client outstanding</span></div>
+      <div class="toolbar"><div class="inp val">From: 01-04-2026</div><div class="inp val">To: 08-12-2026</div></div>
+      <div class="card" style="padding:0"><table class="t"><tr><th>Site</th><th>Client</th><th class="n">Invoiced</th><th class="n">Labour</th><th class="n">Site expenses</th><th class="n">Machines</th><th class="n">Profit / Loss</th></tr>
+        <tr><td><b>Shivam Residency</b></td><td>Patel Builders</td><td class="n">28,50,000</td><td class="n">14,20,500</td><td class="n">5,96,000</td><td class="n">3,52,000</td><td class="n pos">4,81,500</td></tr>
+        <tr><td><b>Culvert NH-48</b></td><td>R&amp;B Dept.</td><td class="n">6,10,000</td><td class="n">2,84,000</td><td class="n">1,02,500</td><td class="n">1,13,000</td><td class="n pos">1,10,500</td></tr>
+        <tr><td><b>Krishna Warehouse</b></td><td>Krishna Logistics</td><td class="n">9,15,000</td><td class="n">6,20,700</td><td class="n">2,41,500</td><td class="n">89,000</td><td class="n neg">− 36,200</td></tr>
+        <tr class="tot"><td>Total</td><td></td><td class="n">43,75,000</td><td class="n">23,25,200</td><td class="n">9,40,000</td><td class="n">5,54,000</td><td class="n pos">5,55,800</td></tr></table></div>
+      <div class="grid2" style="margin-top:4px">
+        <div class="card"><div class="card-h"><h4>Vehicle P&amp;L (tab 2)</h4></div><div class="small muted">Vehicle · Income · Expenses · Maintenance · Profit</div></div>
+        <div class="card"><div class="card-h"><h4>Monthly labour cost (tab 3)</h4></div><div class="small muted">Month → per site, per worker: days worked, OT hours, cost</div></div>
+        <div class="card"><div class="card-h"><h4>Fuel efficiency (tab 4)</h4></div><div class="small muted">Month → per vehicle: litres, km/hours, average, expected, unusual?</div></div>
+        <div class="card"><div class="card-h"><h4>Client outstanding (tab 5)</h4></div><div class="small muted">Client · Billed · Received · Pending (highest first)</div></div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>Five reports, one page with tabs</h4><ul><li><b>Site P&amp;L</b> (shown): invoiced − labour − site expenses − machines</li><li><b>Vehicle P&amp;L:</b> usage income − expenses − maintenance</li><li><b>Monthly labour cost</b> by site and worker</li><li><b>Fuel efficiency:</b> km/l (trucks) or l/hr (machines), flagged if unusual</li><li><b>Client outstanding</b></li></ul>
+      <h4>Actions</h4><ul><li>Date range or month filter · print · export CSV</li></ul>
+      <h4>Data</h4><ul><li><code>spReportSiteProfitLoss</code>, <code>spReportVehicleProfitLoss</code>, <code>spReportMonthlyLabourCost</code>, <code>spReportFuelEfficiency</code>, <code>spReportClientOutstanding</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-26 -->
+  <div class="screen" id="O-26" data-role="owner" data-title="Users (Supervisors &amp; Drivers)" data-device="desktop" data-nav="Users">
+    <div class="ui">
+      <div class="ph-title"><h1>Users</h1><div class="acts"><span class="btn pri">＋ Add user</span></div></div>
+      <div class="tabs"><span class="on">All (6)</span><span>Supervisors (2)</span><span>Drivers (3)</span></div>
+      <div class="g21">
+        <div class="card" style="padding:0"><table class="t"><tr><th>Name</th><th>Role</th><th>Mobile</th><th>Assigned to</th><th>Last login</th><th>Status</th><th></th></tr>
+          <tr><td><b>Vikram Shah</b></td><td><span class="chip amber">Owner</span></td><td>98250 00001</td><td>—</td><td>Today 8:40</td><td><span class="chip green">Active</span></td><td></td></tr>
+          <tr><td><b>Ramesh Patel</b></td><td><span class="chip blue">Supervisor</span></td><td>98250 11223</td><td>Shivam Residency, Krishna Warehouse</td><td>Today 9:10</td><td><span class="chip green">Active</span></td><td><span class="btn sm">Edit</span></td></tr>
+          <tr><td><b>Mahesh Rathod</b></td><td><span class="chip blue">Supervisor</span></td><td>99790 44556</td><td>Culvert NH-48</td><td>Yesterday</td><td><span class="chip green">Active</span></td><td><span class="btn sm">Edit</span></td></tr>
+          <tr><td><b>Jignesh Solanki</b></td><td><span class="chip green">Driver</span></td><td>90330 77889</td><td>GJ-05-BX-4521</td><td>Today 7:55</td><td><span class="chip green">Active</span></td><td><span class="btn sm">Edit</span></td></tr>
+          <tr><td><b>Imran Shaikh</b></td><td><span class="chip green">Driver</span></td><td>97370 22334</td><td>GJ-05-CL-1190</td><td>Today 8:05</td><td><span class="chip green">Active</span></td><td><span class="btn sm">Edit</span></td></tr>
+          <tr><td><b>Dinesh Vala</b></td><td><span class="chip green">Driver</span></td><td>96010 55443</td><td>—</td><td>12-10-2026</td><td><span class="chip">Inactive</span></td><td><span class="btn sm">Edit</span></td></tr></table></div>
+        <div class="card"><div class="card-h"><h4>Add user</h4></div><div class="form" style="grid-template-columns:1fr">
+          <div class="fld"><label>Role <em>*</em></label><div class="seg"><span class="o" style="padding:5px 12px">Supervisor</span><span style="padding:5px 12px">Driver</span></div></div>
+          <div class="fld"><label>Full name <em>*</em></label><div class="inp">Name</div></div>
+          <div class="fld"><label>Mobile (login id) <em>*</em></label><div class="inp">10-digit mobile</div></div>
+          <div class="fld"><label>Email</label><div class="inp">optional</div></div>
+          <div class="fld"><label>Temporary password <em>*</em></label><div class="inp">••••••</div></div>
+          <div class="btn pri full">Create user</div></div></div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>All login accounts with role, mobile, assignment, last login, status</li><li>Add / edit user (role, name, mobile, email, temporary password)</li></ul>
+      <h4>Actions</h4><ul><li>Activate / deactivate · reset password</li><li>Assignment is done from the site (supervisor) and the vehicle (driver)</li><li>The owner account cannot be deleted</li></ul>
+      <h4>Data</h4><ul><li><code>spUsersGet</code>, <code>spUsersManage</code>, <code>spUsersSetPassword</code></li></ul>
+    </aside>
+  </div>
+
+  <!-- O-27 -->
+  <div class="screen" id="O-27" data-role="owner" data-title="Masters" data-device="desktop" data-nav="Masters">
+    <div class="ui">
+      <div class="ph-title"><h1>Masters</h1><span class="sub">Lists used in dropdowns</span></div>
+      <div class="grid3">
+        <div class="card"><div class="card-h"><h4>Vehicle types</h4><span class="r">＋ Add</span></div>
+          <table class="t"><tr><th>Type</th><th>Billing</th><th></th></tr><tr><td>Truck</td><td>Per trip</td><td><span class="btn sm">Edit</span></td></tr><tr><td>Tractor</td><td>Per trip</td><td><span class="btn sm">Edit</span></td></tr><tr><td>JCB</td><td>Per hour</td><td><span class="btn sm">Edit</span></td></tr><tr><td>Roller</td><td>Per hour</td><td><span class="btn sm">Edit</span></td></tr></table></div>
+        <div class="card"><div class="card-h"><h4>Expense categories</h4><span class="r">＋ Add</span></div>
+          <table class="t"><tr><td>Diesel</td><td><span class="btn sm">Edit</span></td></tr><tr><td>Repair</td><td><span class="btn sm">Edit</span></td></tr><tr><td>Spare Parts</td><td><span class="btn sm">Edit</span></td></tr><tr><td>Tyres</td><td><span class="btn sm">Edit</span></td></tr><tr><td>Material</td><td><span class="btn sm">Edit</span></td></tr><tr><td>Transport</td><td><span class="btn sm">Edit</span></td></tr><tr><td>Other</td><td><span class="btn sm">Edit</span></td></tr></table></div>
+        <div class="card"><div class="card-h"><h4>Company details</h4><span class="chip amber">needs decision</span></div>
+          <div class="form" style="grid-template-columns:1fr"><div class="fld"><label>Company name</label><div class="inp val">Shah Constructions</div></div><div class="fld"><label>Address</label><div class="inp val">12, Ring Road, Surat</div></div><div class="fld"><label>GSTIN</label><div class="inp val">24AAAPS1234L1Z9</div></div><div class="fld"><label>Bank details</label><div class="inp val">SBI · 30012345678</div></div></div></div>
+      </div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Vehicle types with billing unit (per trip / per hour)</li><li>Expense categories</li><li>Company details printed on invoices and wage slips</li></ul>
+      <h4>Open point</h4><ul><li><b>Company details</b> have no table yet. Either add a small <code>CompanySettings</code> table, or keep them in the API's <code>appsettings.json</code> (simpler)</li></ul>
+      <h4>Data</h4><ul><li><code>spVehicleTypeMasterManage/Get</code>, <code>spExpenseCategoryMasterManage/Get</code></li></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<!-- ================= SUPERVISOR ========================== -->
+<!-- ======================================================= -->
+<section class="sec" data-sec="supervisor">
+  <div class="sec-h"><span class="num">S</span><h2>Site Supervisor</h2><span class="rchip supervisor">mobile</span></div>
+  <p class="sec-note">The supervisor is at the site with a phone. Everything is a few taps: mark attendance, give an advance, add an expense with a bill photo, post progress, log machine work. They only see their own sites.</p>
+
+  <div class="screen" id="S-01" data-role="supervisor" data-title="Home" data-device="phone" data-head="BuildTrack" data-tab="Home" data-ptab="supervisor">
+    <div class="ui">
+      <div style="font-size:12px;color:var(--g500)">Good morning,</div><div style="font-weight:800;font-size:17px;margin-bottom:10px">Ramesh Patel</div>
+      <div class="mcard" style="border-color:#f3d3a4;background:var(--accent-soft)"><div class="t">Today's attendance</div><div class="small muted">Shivam Residency · 18 workers</div><div class="btn pri full" style="margin-top:8px">Mark attendance</div></div>
+      <div class="stat2"><div>Present today<b>0 / 18</b></div><div>Advances this week<b>₹ 4,500</b></div></div>
+      <div class="qa"><div><i></i>Give advance</div><div><i></i>Site expense</div><div><i></i>Progress update</div><div><i></i>Machine usage</div></div>
+      <div class="mcard"><div class="t" style="margin-bottom:4px">My sites</div>
+        <div class="mrow"><div><b>Shivam Residency</b><div class="muted small">62% · Active</div></div><span class="r chip amber">Not marked</span></div>
+        <div class="mrow"><div><b>Krishna Warehouse</b><div class="muted small">80% · On hold</div></div><span class="r chip">—</span></div></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Big "Mark attendance" card for today</li><li>Present today, advances given this week</li><li>4 quick actions</li><li>My sites with today's status</li></ul>
+      <h4>Rules</h4><ul><li>Only sites where they are the supervisor</li><li>If they have 2 sites, they choose the site on the next screen</li></ul>
+      <h4>Data</h4><ul><li><code>spSitesGet @SupervisorUserId</code>, <code>spAttendanceGet</code>, <code>spSalaryGet</code></li></ul>
+    </aside>
+  </div>
+
+  <div class="screen" id="S-02" data-role="supervisor" data-title="Mark Attendance" data-device="phone" data-head="‹ &nbsp;Attendance" data-tab="Attendance" data-ptab="supervisor">
+    <div class="ui">
+      <div class="inp sel val" style="margin-bottom:6px">Shivam Residency</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px"><div class="inp val" style="flex:1;min-width:0">Tue, 08-12-2026</div><span class="btn sm">All present</span></div>
+      <div class="small muted" style="margin-bottom:4px">P present · A absent · H half day · OT overtime</div>
+      <div class="mcard" style="padding:4px 10px">
+        <div class="mrow"><div><b>Suresh Vasava</b><div class="muted small">Mason</div></div><span class="r seg"><span class="p">P</span><span>A</span><span>H</span><span>OT</span></span></div>
+        <div class="mrow"><div><b>Raju Gamit</b><div class="muted small">Helper</div></div><span class="r seg"><span class="p">P</span><span>A</span><span>H</span><span>OT</span></span></div>
+        <div class="mrow"><div><b>Kiran Chaudhary</b><div class="muted small">Carpenter</div></div><span class="r seg"><span>P</span><span>A</span><span>H</span><span class="o">OT</span></span></div>
+        <div class="mrow" style="padding-top:0"><span class="small muted" style="margin-left:auto">OT hours</span><div class="inp val" style="min-width:50px;width:56px;padding:3px 8px">2</div></div>
+        <div class="mrow"><div><b>Bhavesh Rathva</b><div class="muted small">Helper</div></div><span class="r seg"><span>P</span><span class="a">A</span><span>H</span><span>OT</span></span></div>
+        <div class="mrow"><div><b>Sunita Vasava</b><div class="muted small">Helper</div></div><span class="r seg"><span>P</span><span>A</span><span class="h">H</span><span>OT</span></span></div>
+      </div>
+      <div class="btn pri full">Save attendance (18)</div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Site and date (today by default)</li><li>Every active worker of the site with 4 buttons: P / A / H / OT</li><li>OT shows a small "hours" box</li><li>"All present" button to save time</li></ul>
+      <h4>Rules</h4><ul><li>One record per worker per day. Saving again updates the same day</li><li>The worker's current daily wage is saved with the record</li><li>The supervisor can change only recent days (e.g. the last 2). The owner can change any day</li></ul>
+      <h4>Data</h4><ul><li><code>spAttendanceGet @SiteId, @AttendanceDate</code>, <code>spAttendanceManage</code></li></ul>
+    </aside>
+  </div>
+
+  <div class="screen" id="S-03" data-role="supervisor" data-title="Quick Add (＋)" data-device="phone" data-head="BuildTrack" data-tab="Add" data-ptab="supervisor">
+    <div class="ui">
+      <div class="dim"><div style="font-weight:800;font-size:17px;margin-bottom:10px">Ramesh Patel</div><div class="mcard" style="height:90px"></div><div class="qa"><div><i></i>…</div><div><i></i>…</div></div></div>
+      <div class="sheet"><div class="grab"></div><div style="font-weight:700;margin-bottom:8px">Add</div>
+        <div class="mrow"><b>Give advance</b><span class="r muted">to a worker ›</span></div>
+        <div class="mrow"><b>Site expense</b><span class="r muted">with bill photo ›</span></div>
+        <div class="mrow"><b>Progress update</b><span class="r muted">% + photo ›</span></div>
+        <div class="mrow"><b>Machine usage</b><span class="r muted">trips / hours ›</span></div></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>The centre ＋ tab opens a bottom sheet with the 4 entry types</li></ul>
+      <h4>Goes to</h4><ul><li>S-04 Give advance · S-05 Site expense · S-06 Progress update · S-07 Machine usage</li></ul>
+    </aside>
+  </div>
+
+  <div class="screen" id="S-04" data-role="supervisor" data-title="Give Advance" data-device="phone" data-head="‹ &nbsp;Give advance" data-tab="Add" data-ptab="supervisor">
+    <div class="ui">
+      <div class="fld" style="margin-bottom:10px"><label>Worker <em>*</em></label><div class="inp sel val">Suresh Vasava · Mason</div></div>
+      <div class="mcard"><dl class="kv"><dt>Earned this month</dt><dd>₹ 6,975</dd><dt>Advances so far</dt><dd>₹ 0</dd></dl></div>
+      <div class="fld" style="margin-bottom:10px"><label>Amount (₹) <em>*</em></label><div class="inp val">2,000</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Date</label><div class="inp val">08-12-2026</div></div>
+      <div class="fld" style="margin-bottom:14px"><label>Reason / notes</label><div class="inp val">Medical</div></div>
+      <div class="btn pri full">Save advance</div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Choose a worker from their sites</li><li>Shows earned this month and advances so far, so the supervisor does not over-pay</li><li>Amount, date, notes</li></ul>
+      <h4>Rules</h4><ul><li>Saved as type "Advance". It is deducted automatically in the wage calculation</li></ul>
+      <h4>Data</h4><ul><li><code>spSalaryManage</code> (PaymentType = Advance), <code>spWageSummaryGet</code></li></ul>
+    </aside>
+  </div>
+
+  <div class="screen" id="S-05" data-role="supervisor" data-title="Add Site Expense" data-device="phone" data-head="‹ &nbsp;Site expense" data-tab="Add" data-ptab="supervisor">
+    <div class="ui">
+      <div class="fld" style="margin-bottom:10px"><label>Site <em>*</em></label><div class="inp sel val">Shivam Residency</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Category <em>*</em></label><div class="inp sel val">Material</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Amount (₹) <em>*</em></label><div class="inp val">38,500</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Date</label><div class="inp val">08-12-2026</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Notes</label><div class="inp val">Cement 100 bags</div></div>
+      <div class="upload" style="margin-bottom:14px">📷 Take photo of bill<br><span class="small">or choose from gallery</span></div>
+      <div class="btn pri full">Save expense</div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Site, category, amount, date, notes</li><li>Bill photo from the phone camera</li></ul>
+      <h4>Rules</h4><ul><li>Site expenses are not linked to a vehicle</li><li>Appears on the owner's Expenses page (O-20) and in Site P&amp;L</li></ul>
+      <h4>Data</h4><ul><li><code>spExpensesManage</code>, <code>spExpenseCategoryMasterGet</code></li></ul>
+    </aside>
+  </div>
+
+  <div class="screen" id="S-06" data-role="supervisor" data-title="Progress Update" data-device="phone" data-head="‹ &nbsp;Progress update" data-tab="Add" data-ptab="supervisor">
+    <div class="ui">
+      <div class="fld" style="margin-bottom:10px"><label>Site <em>*</em></label><div class="inp sel val">Shivam Residency</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Work complete <em>*</em></label>
+        <div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1;height:10px"><b style="width:62%"></b></div><b>62%</b></div><div class="hint">Last update: 55% on 20-11-2026</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>What was done</label><div class="inp val" style="height:64px">4th floor slab casting done. Curing started.</div></div>
+      <div class="upload" style="margin-bottom:8px">📷 Add site photo</div>
+      <div class="ph" style="height:70px;margin-bottom:14px">photo preview</div>
+      <div class="btn pri full">Post update</div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Site, percentage slider, notes, one photo</li><li>Shows the last update for reference</li></ul>
+      <h4>Rules</h4><ul><li>Each update is a new entry on the site's timeline (O-05)</li><li>The latest % shows on the site lists</li></ul>
+      <h4>Data</h4><ul><li><code>spSiteProgressManage</code>, <code>spSiteProgressGet</code></li></ul>
+    </aside>
+  </div>
+
+  <div class="screen" id="S-07" data-role="supervisor" data-title="Machine Usage Entry" data-device="phone" data-head="‹ &nbsp;Machine usage" data-tab="Add" data-ptab="supervisor">
+    <div class="ui">
+      <div class="fld" style="margin-bottom:10px"><label>Site</label><div class="inp sel val">Shivam Residency</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Vehicle <em>*</em></label><div class="inp sel val">GJ-05-BX-4521 · Truck</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Date</label><div class="inp val">08-12-2026</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Number of trips <em>*</em></label><div class="inp val">6</div></div>
+      <div style="display:flex;gap:8px;margin-bottom:10px"><div class="fld" style="flex:1"><label>Start km</label><div class="inp val" style="min-width:0">84,050</div></div><div class="fld" style="flex:1"><label>End km</label><div class="inp val" style="min-width:0">84,210</div></div></div>
+      <div class="mcard" style="background:var(--accent-soft);border-color:#f3d3a4">Amount <b>₹ 13,800</b> <span class="muted small">(6 × 2,300)</span></div>
+      <div class="btn pri full">Save</div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Vehicles working at their site</li><li>Trips or hours (label follows the vehicle type), start / end reading</li><li>Amount shown live</li></ul>
+      <h4>Rules</h4><ul><li>Used when the vehicle has no driver login, or the supervisor enters for them</li><li>Supervisors cannot enter "rented out" work; only owner and driver can</li></ul>
+      <h4>Data</h4><ul><li><code>spVehiclesGet @SiteId</code>, <code>spVehicleUsageManage</code></li></ul>
+    </aside>
+  </div>
+
+  <div class="screen" id="S-08" data-role="supervisor" data-title="My Site" data-device="phone" data-head="Shivam Residency" data-tab="Sites" data-ptab="supervisor">
+    <div class="ui">
+      <div class="mcard"><div style="display:flex;justify-content:space-between"><div><div class="t">Shivam Residency</div><div class="small muted">Patel Builders · Pal, Surat</div></div><span class="chip green">Active</span></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><div class="bar" style="flex:1"><b style="width:62%"></b></div><b class="small">62%</b></div></div>
+      <div class="tabs" style="margin-bottom:6px"><span class="on">Workers 18</span><span>Vehicles 2</span><span>Updates</span></div>
+      <div class="mcard" style="padding:4px 10px">
+        <div class="mrow"><div><b>Suresh Vasava</b><div class="muted small">Mason · 97120 33445</div></div><span class="r chip green">P</span></div>
+        <div class="mrow"><div><b>Raju Gamit</b><div class="muted small">Helper</div></div><span class="r chip green">P</span></div>
+        <div class="mrow"><div><b>Kiran Chaudhary</b><div class="muted small">Carpenter · 98980 77112</div></div><span class="r chip blue">OT</span></div>
+        <div class="mrow"><div><b>Bhavesh Rathva</b><div class="muted small">Helper</div></div><span class="r chip red">A</span></div>
+        <div class="mrow"><div><b>Sunita Vasava</b><div class="muted small">Helper</div></div><span class="r chip amber">H</span></div>
+      </div>
+      <div class="small muted" style="text-align:center">Money figures (contract value, profit) are hidden from supervisors</div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Site header with progress</li><li>Tabs: workers (with today's status and phone), vehicles on site, progress updates</li></ul>
+      <h4>Rules</h4><ul><li>Supervisors do not see contract value, wages of others, invoices or profit</li><li>They cannot add or edit workers. The owner does that (O-09)</li></ul>
+      <h4>Data</h4><ul><li><code>spSitesGet</code>, <code>spWorkersGet @SiteId</code>, <code>spVehiclesGet @SiteId</code>, <code>spSiteProgressGet</code></li></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<!-- ================= DRIVER ============================== -->
+<!-- ======================================================= -->
+<section class="sec" data-sec="driver">
+  <div class="sec-h"><span class="num">D</span><h2>Driver / Operator</h2><span class="rchip driver">mobile</span></div>
+  <p class="sec-note">The driver sees only the vehicle assigned to them. They log trips (truck) or hours (JCB, roller) with meter readings, and add diesel or repair bills with a photo.</p>
+
+  <div class="screen" id="D-01" data-role="driver" data-title="Home" data-device="phone" data-head="BuildTrack" data-tab="Home" data-ptab="driver">
+    <div class="ui">
+      <div style="font-size:12px;color:var(--g500)">Hello,</div><div style="font-weight:800;font-size:17px;margin-bottom:10px">Jignesh Solanki</div>
+      <div class="mcard" style="background:var(--nav);color:#fff;border:0"><div class="small" style="opacity:.7">My vehicle</div><div class="t" style="font-size:16px">GJ-05-BX-4521</div><div class="small" style="opacity:.8">Truck · Tata 1613 · Shivam Residency</div><div class="small" style="opacity:.8;margin-top:4px">Reading: 84,210 km</div></div>
+      <div class="qa"><div><i></i>Log trips</div><div><i></i>Diesel / repair bill</div></div>
+      <div class="stat2"><div>Today<b>6 trips</b></div><div>This month<b>60 trips</b></div></div>
+      <div class="mcard"><div class="t" style="margin-bottom:4px">Reminders</div>
+        <div class="mrow"><span class="chip amber">PUC</span><span>expires on 14-12-2026</span></div>
+        <div class="mrow"><span class="chip green">Service</span><span>next at 90,000 km</span></div></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>My vehicle card: number, type, site, current reading</li><li>2 big actions: log trips / hours, add a bill</li><li>Today and this month's count</li><li>Reminders: document expiry and next service for their vehicle</li></ul>
+      <h4>Rules</h4><ul><li>The driver does not see rates, income or profit</li></ul>
+      <h4>Data</h4><ul><li><code>spVehiclesGet @DriverUserId</code>, <code>spVehicleUsageGet</code></li></ul>
+    </aside>
+  </div>
+
+  <div class="screen" id="D-02" data-role="driver" data-title="Log Trips / Hours" data-device="phone" data-head="‹ &nbsp;Log work" data-tab="Log Work" data-ptab="driver">
+    <div class="ui">
+      <div class="mcard"><b>GJ-05-BX-4521</b> <span class="muted small">· Truck · per trip</span></div>
+      <div class="fld" style="margin-bottom:10px"><label>Date</label><div class="inp val">08-12-2026</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Worked at <em>*</em></label><div class="seg" style="width:100%"><span class="o" style="flex:1;text-align:center;padding:6px">Our site</span><span style="flex:1;text-align:center;padding:6px">Rented out</span></div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Site</label><div class="inp sel val">Shivam Residency</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Trips <em>*</em></label><div class="inp val">6</div></div>
+      <div style="display:flex;gap:8px;margin-bottom:10px"><div class="fld" style="flex:1"><label>Start km</label><div class="inp val" style="min-width:0">84,050</div></div><div class="fld" style="flex:1"><label>End km</label><div class="inp val" style="min-width:0">84,210</div></div></div>
+      <div class="fld" style="margin-bottom:14px"><label>Notes</label><div class="inp">optional, e.g. sand from Kamrej</div></div>
+      <div class="btn pri full">Save</div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Vehicle is fixed (their own)</li><li>Our site or rented out (party name)</li><li>Trips for a truck, or hours for a JCB / roller</li><li>Start and end reading (km or hours). Start is filled from the last reading</li></ul>
+      <h4>Rules</h4><ul><li>The vehicle's default rate is used automatically. The driver does not see or change it</li><li>The end reading becomes the vehicle's current reading</li></ul>
+      <h4>Data</h4><ul><li><code>spVehicleUsageManage</code></li></ul>
+    </aside>
+  </div>
+
+  <div class="screen" id="D-03" data-role="driver" data-title="Fuel / Repair Bill" data-device="phone" data-head="‹ &nbsp;Add bill" data-tab="Expenses" data-ptab="driver">
+    <div class="ui">
+      <div class="fld" style="margin-bottom:10px"><label>Type <em>*</em></label><div class="seg" style="width:100%"><span class="o" style="flex:1;text-align:center;padding:6px">Diesel</span><span style="flex:1;text-align:center;padding:6px">Repair</span><span style="flex:1;text-align:center;padding:6px">Parts</span><span style="flex:1;text-align:center;padding:6px">Tyres</span></div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Litres <em>*</em></label><div class="inp val">60</div><div class="hint">Only for diesel</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Amount (₹) <em>*</em></label><div class="inp val">5,640</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Date</label><div class="inp val">08-12-2026</div></div>
+      <div class="fld" style="margin-bottom:10px"><label>Notes</label><div class="inp val">Reliance pump, Kamrej</div></div>
+      <div class="upload" style="margin-bottom:14px">📷 Take photo of bill</div>
+      <div class="btn pri full">Save bill</div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Type: diesel, repair, parts, tyres</li><li>Litres (diesel only), amount, date, notes</li><li>Bill photo</li></ul>
+      <h4>Rules</h4><ul><li>Linked to their vehicle (and its current site) automatically</li><li>Diesel litres feed the fuel average and the "unusual diesel" alert</li></ul>
+      <h4>Data</h4><ul><li><code>spExpensesManage</code></li></ul>
+    </aside>
+  </div>
+
+  <div class="screen" id="D-04" data-role="driver" data-title="My History" data-device="phone" data-head="My history" data-tab="History" data-ptab="driver">
+    <div class="ui">
+      <div class="tabs"><span class="on">Work</span><span>Bills</span></div>
+      <div class="inp sel val" style="margin-bottom:10px">December 2026</div>
+      <div class="mcard" style="padding:4px 10px">
+        <div class="mrow"><div><b>08-12 · 6 trips</b><div class="muted small">Shivam Residency · 84,050 → 84,210</div></div><span class="r muted small">Edit</span></div>
+        <div class="mrow"><div><b>07-12 · 4 trips</b><div class="muted small">Rented · Mehta Infra</div></div><span class="r muted small">—</span></div>
+        <div class="mrow"><div><b>06-12 · 5 trips</b><div class="muted small">Shivam Residency</div></div><span class="r muted small">—</span></div>
+        <div class="mrow"><div><b>05-12 · 7 trips</b><div class="muted small">Shivam Residency</div></div><span class="r muted small">—</span></div>
+        <div class="mrow"><div><b>04-12 · 6 trips</b><div class="muted small">Shivam Residency</div></div><span class="r muted small">—</span></div>
+      </div>
+      <div class="stat2"><div>Trips this month<b>60</b></div><div>Diesel this month<b>420 L</b></div></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Tab "Work": their trips / hours by day</li><li>Tab "Bills": their diesel and repair bills with photos</li><li>Month totals</li></ul>
+      <h4>Rules</h4><ul><li>A driver can edit only today's entry. Older entries are corrected by the owner</li></ul>
+      <h4>Data</h4><ul><li><code>spVehicleUsageGet @DriverUserId</code>, <code>spExpensesGet @AddedByUserId</code></li></ul>
+    </aside>
+  </div>
+
+  <div class="screen" id="D-05" data-role="driver" data-title="My Vehicle" data-device="phone" data-head="My vehicle" data-tab="Vehicle" data-ptab="driver">
+    <div class="ui">
+      <div class="mcard"><div class="t">GJ-05-BX-4521</div><div class="small muted">Truck · Tata 1613</div>
+        <dl class="kv" style="margin-top:8px"><dt>Site</dt><dd>Shivam Residency</dd><dt>Supervisor</dt><dd>Ramesh Patel · 98250 11223</dd><dt>Reading</dt><dd>84,210 km</dd></dl></div>
+      <div class="mcard"><div class="t" style="margin-bottom:4px">Documents</div>
+        <div class="mrow">Insurance<span class="r chip green">18-08-2027</span></div>
+        <div class="mrow">PUC<span class="r chip amber">14-12-2026</span></div>
+        <div class="mrow">Fitness<span class="r chip green">05-03-2027</span></div>
+        <div class="mrow">Permit<span class="r chip green">30-06-2027</span></div></div>
+      <div class="mcard"><div class="t" style="margin-bottom:6px">Next service</div>
+        <div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><b style="width:42%"></b></div><span class="small">at 90,000 km</span></div>
+        <div class="small muted" style="margin-top:4px">Last service: 12-10-2026 at 80,000 km</div></div>
+    </div>
+    <aside class="notes">
+      <h4>On this page</h4><ul><li>Vehicle info, site, supervisor contact, current reading</li><li>Document expiry dates with colour</li><li>Service progress and last service</li></ul>
+      <h4>Rules</h4><ul><li>Read only. The owner updates documents and records services</li></ul>
+      <h4>Data</h4><ul><li><code>spVehiclesGet @DriverUserId</code>, <code>spMaintenanceRecordsGet</code></li></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= OTHERS ================= -->
+<section class="sec" id="nologin" data-sec="all">
+  <div class="sec-h"><span class="num">05</span><h2>Workers &amp; clients (no login)</h2></div>
+  <p class="sec-note">Workers and clients are part of the system but do not use it. This keeps the project small, and most daily-wage workers do not have smartphones.</p>
+  <div class="grid2" style="max-width:900px">
+    <div class="card"><div class="card-h"><h4>Workers</h4></div><ul class="small" style="margin:0;padding-left:18px"><li>Added by the owner (O-09)</li><li>Attendance marked by the supervisor (S-02)</li><li>Get a printed or WhatsApp-shared wage slip (O-14)</li></ul></div>
+    <div class="card"><div class="card-h"><h4>Clients</h4></div><ul class="small" style="margin:0;padding-left:18px"><li>Added by the owner (O-06)</li><li>Receive the invoice PDF (O-24) and the ledger print (O-07)</li><li>A client portal is possible future scope</li></ul></div>
+  </div>
+  <div class="card" style="max-width:900px;margin-top:6px;border-left:4px solid var(--accent)"><div class="card-h"><h4>Open points to decide</h4></div>
+    <ul class="small" style="margin:0;padding-left:18px">
+      <li><b>O-27:</b> where to keep company details (name, GSTIN, bank) for the invoice and wage slip PDFs: a small table or <code>appsettings.json</code></li>
+      <li><b>S-02:</b> how many past days a supervisor can change attendance (suggested: 2)</li>
+      <li><b>D-04:</b> whether drivers can edit only today's entries (suggested: yes)</li>
+      <li><b>S-08:</b> hide money figures from supervisors (suggested: yes)</li>
+    </ul></div>
+</section>
+
+</main>
+</div>
+
+<script>
+/* Builds the device frames (browser + sidebar, or phone + bottom tabs) around each screen,
+   so the screen markup above only holds the page content. */
+const OWNER_NAV = [
+  ['Overview', ['Dashboard', 'Alerts']],
+  ['Work', ['Sites', 'Clients']],
+  ['Labour', ['Workers', 'Attendance', 'Wages']],
+  ['Machines', ['Vehicles', 'Vehicle Usage', 'Maintenance']],
+  ['Money', ['Expenses', 'Invoices', 'Reports']],
+  ['Settings', ['Users', 'Masters']]
+];
+const PHONE_TABS = {
+  supervisor: ['Home', 'Attendance', 'Add', 'Sites', 'Profile'],
+  driver: ['Home', 'Log Work', 'Expenses', 'History', 'Vehicle']
+};
+const ROLE_LABEL = { owner: 'Owner', supervisor: 'Supervisor', driver: 'Driver', all: 'All users' };
+
+document.querySelectorAll('.screen').forEach(s => {
+  const ui = s.querySelector('.ui');
+  const notes = s.querySelector('.notes');
+  const d = s.dataset;
+  let frame = document.createElement('div');
+
+  if (d.device === 'desktop') {
+    const side = OWNER_NAV.map(([g, items]) =>
+      `<div class="g">${g}</div>` + items.map(i => `<div class="it ${i === d.nav ? 'on' : ''}"><i></i>${i}</div>`).join('')
+    ).join('');
+    frame.className = 'device desktop';
+    frame.innerHTML =
+      `<div class="dvc-bar"><i></i><i></i><i></i><span class="url">buildtrack.app/${(d.nav || '').toLowerCase().replace(/ /g, '-')}</span></div>
+       <div class="topbar"><div class="logo"><span class="mk">B</span>BuildTrack</div><div class="search">Search sites, workers, vehicles…</div>
+         <div class="right"><div class="bell">🔔<b>6</b></div><div class="av">VS</div><span>Vikram Shah · Owner</span></div></div>
+       <div class="appbody"><div class="side">${side}</div><div class="main"></div></div>`;
+    frame.querySelector('.main').appendChild(ui);
+  } else if (d.device === 'phone') {
+    const tabs = PHONE_TABS[d.ptab].map(t =>
+      `<div class="${t === d.tab ? 'on' : ''} ${t === 'Add' ? 'plus' : ''}"><i></i>${t === 'Add' ? 'Add' : t}</div>`).join('');
+    frame.className = 'phone';
+    frame.innerHTML =
+      `<div class="ph-status"><span>9:41</span><span>4G ▮▮▮</span></div>
+       <div class="ph-head">${d.head}<span class="r">${d.ptab === 'driver' ? 'JS' : 'RP'}</span></div>
+       <div class="ph-body"></div><div class="ph-nav">${tabs}</div>`;
+    frame.querySelector('.ph-body').appendChild(ui);
+  } else {
+    frame.className = 'device plain';
+    frame.innerHTML = `<div class="dvc-bar"><i></i><i></i><i></i><span class="url">${d.url || ''}</span></div>`;
+    frame.appendChild(ui);
+  }
+
+  const head = document.createElement('div');
+  head.className = 'screen-h';
+  head.innerHTML = `<span class="tag">${s.id}</span><h3>${d.title}</h3><span class="rchip ${d.role}">${ROLE_LABEL[d.role]}</span>`;
+
+  const row = document.createElement('div');
+  row.className = 'row' + (d.device === 'phone' ? '' : ' stack');
+  row.appendChild(frame);
+  if (notes) row.appendChild(notes);
+
+  s.innerHTML = '';
+  s.appendChild(head);
+  s.appendChild(row);
+});
+
+/* Role filter */
+document.querySelectorAll('.filter button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.filter button').forEach(x => x.classList.toggle('on', x === b));
+  const f = b.dataset.f;
+  document.querySelectorAll('[data-sec]').forEach(sec => {
+    const r = sec.dataset.sec;
+    sec.classList.toggle('hide', !(f === 'all' || r === 'all' || r === f));
+  });
+}));
+</script>
+</body>
+</html>
