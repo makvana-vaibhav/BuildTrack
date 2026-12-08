@@ -1,0 +1,6 @@
+-- Owner, Supervisor, Driver
+CREATE TABLE dbo.RoleMaster (
+    RoleId INT IDENTITY(1,1) PRIMARY KEY,
+    RoleName NVARCHAR(50) NOT NULL UNIQUE,
+    CreatedAt DATETIME2 NOT NULL DEFAULT (SYSUTCDATETIME())
+);

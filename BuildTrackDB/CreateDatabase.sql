@@ -1,3 +1,4 @@
-IF DB_ID(N'BuildTrackDB') IS NULL
-    CREATE DATABASE BuildTrackDB;
+-- Creates the BuildTrackDB database
+CREATE DATABASE BuildTrackDB;
 GO
+USE BuildTrackDB;
