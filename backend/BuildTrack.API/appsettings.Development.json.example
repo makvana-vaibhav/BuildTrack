@@ -1,0 +1,30 @@
+{
+  "ConnectionStrings": {
+    "BuildTrackDb": "Server=localhost;Database=BuildTrackDB;User Id=SA;Password=YOUR_PASSWORD_HERE;TrustServerCertificate=True;"
+  },
+
+  "Jwt": {
+    "Issuer": "BuildTrackAPI",
+    "Audience": "BuildTrackClient",
+    "SecretKey": "dev-only-secret-key-change-me-0123456789-abcdef",
+    "ExpiryMinutes": 60
+  },
+
+  "Swagger": {
+    "Username": "admin",
+    "Password": "admin"
+  },
+
+  "Storage": {
+    "BasePath": "Storage"
+  },
+
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+
+  "AllowedHosts": "*"
+}

@@ -1,0 +1,5 @@
+{
+    "dataworkspace.excludedProjects": [
+        "BuildTrack/BuildTrack.sqlproj"
+    ]
+}

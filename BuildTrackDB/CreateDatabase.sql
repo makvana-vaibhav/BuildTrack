@@ -1,0 +1,3 @@
+IF DB_ID(N'BuildTrackDB') IS NULL
+    CREATE DATABASE BuildTrackDB;
+GO

@@ -1,0 +1,48 @@
+# ===== .NET / ASP.NET Core (backend/, BuildTrack/) =====
+bin/
+obj/
+*.user
+*.userosscache
+*.suo
+*.dbmdl
+*.jfm
+.vs/
+
+# ===== Node / frontend =====
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+*.local
+
+# ===== Environment & secrets =====
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets.json
+*.pfx
+*.pem
+
+# appsettings may hold a real DB connection string/password - keep only the .example templates tracked
+backend/BuildTrack.API/appsettings.json
+backend/BuildTrack.API/appsettings.*.json
+
+# uploaded bill photos, site photos, generated wage slips
+backend/BuildTrack.API/Storage/
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== OS files =====
+.DS_Store
+Thumbs.db
+
+# ===== Editor/IDE =====
+.idea/
+*.swp
+
+# ===== Misc =====
+*.zip
